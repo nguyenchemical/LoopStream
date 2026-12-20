@@ -2,15 +2,16 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0f172a" media="(prefers-color-scheme: dark)" />
   <meta name="theme-color" content="#f8fafc" media="(prefers-color-scheme: light)" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>LoopStream PWA</title>
-  <link rel="icon" type="image/png" href="./icon.png" />
-  <link rel="apple-touch-icon" href="./icon.png" />
-  <link rel="manifest" href="./manifest.json" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icon.png" type="image/png" />
+  <link rel="apple-touch-icon" href="icon.png" />
+
   <style>
     :root {
       --bg: #f8fafc;
@@ -20,55 +21,46 @@
       --border: #e2e8f0;
       --primary: #2563eb;
       --primary-hover: #1d4ed8;
-      --badge-bg: #eff6ff;
-      --badge-text: #1d4ed8;
-      --success: #16a34a;
+      --danger: #dc2626;
       --warn: #d97706;
-      --error: #dc2626;
-      --log-bg: #f1f5f9;
+      --ok: #16a34a;
+      --log-bg: #0f172a;
+      --log-text: #e2e8f0;
+      --radius: 14px;
     }
 
     @media (prefers-color-scheme: dark) {
       :root {
-        --bg: #090d16;
-        --card: #131b2e;
+        --bg: #0b1120;
+        --card: #111827;
         --text: #f1f5f9;
         --muted: #94a3b8;
         --border: #1e293b;
         --primary: #3b82f6;
-        --primary-hover: #60a5fa;
-        --badge-bg: #1e3a8a;
-        --badge-text: #93c5fd;
-        --success: #4ade80;
-        --warn: #fbbf24;
-        --error: #f87171;
-        --log-bg: #0b1120;
+        --primary-hover: #2563eb;
+        --log-bg: #030712;
+        --log-text: #cbd5e1;
       }
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
-      background-color: var(--bg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
       color: var(--text);
       min-height: 100dvh;
-      display: flex;
-      flex-direction: column;
-      padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
-      transition: background-color 0.25s ease, color 0.25s ease;
+      padding:
+        max(12px, env(safe-area-inset-top))
+        max(12px, env(safe-area-inset-right))
+        max(18px, env(safe-area-inset-bottom))
+        max(12px, env(safe-area-inset-left));
+      line-height: 1.45;
     }
 
-    .container {
-      width: 100%;
+    .app {
       max-width: 920px;
       margin: 0 auto;
-      padding: 16px;
-      flex: 1;
       display: flex;
       flex-direction: column;
       gap: 14px;
@@ -76,10 +68,10 @@
 
     header {
       display: flex;
-      justify-content: space-between;
       align-items: center;
+      justify-content: space-between;
+      gap: 12px;
       flex-wrap: wrap;
-      gap: 10px;
     }
 
     .brand {
@@ -91,80 +83,95 @@
     .brand img {
       width: 34px;
       height: 34px;
-      border-radius: 8px;
+      border-radius: 9px;
+      object-fit: cover;
+      background: var(--border);
     }
 
-    header h1 {
-      font-size: 1.2rem;
-      font-weight: 700;
-    }
-
-    .badge-group {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
+    .brand h1 { font-size: 1.15rem; font-weight: 700; }
+    .brand p { font-size: 0.78rem; color: var(--muted); }
 
     .badge {
-      font-size: 0.78rem;
-      background: var(--badge-bg);
-      color: var(--badge-text);
-      padding: 6px 12px;
-      border-radius: 999px;
+      font-size: 0.75rem;
       font-weight: 600;
-      cursor: pointer;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      white-space: nowrap;
     }
+
+    .badge.ok { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 40%, transparent); }
+    .badge.warn { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 40%, transparent); }
+    .badge.err { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 40%, transparent); }
 
     .card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 16px;
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
-    }
-
-    .input-group {
+      border-radius: var(--radius);
+      padding: 14px;
       display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
+      flex-direction: column;
+      gap: 12px;
     }
 
-    input[type="url"], textarea, select {
+    .row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    input[type="url"],
+    input[type="number"],
+    select,
+    textarea {
       width: 100%;
-      padding: 11px 14px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
       background: var(--bg);
       color: var(--text);
-      font-size: 0.9rem;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.92rem;
       outline: none;
     }
 
-    .input-group input[type="url"] {
-      flex: 1;
-      min-width: 220px;
-    }
-
-    input:focus, textarea:focus, select:focus {
+    input:focus, select:focus, textarea:focus {
       border-color: var(--primary);
     }
 
-    button {
-      padding: 11px 18px;
-      border-radius: 12px;
-      border: none;
-      background: var(--primary);
-      color: #fff;
-      font-weight: 600;
-      font-size: 0.9rem;
-      cursor: pointer;
-      transition: background 0.2s;
-      white-space: nowrap;
+    textarea {
+      min-height: 76px;
+      resize: vertical;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.82rem;
     }
 
-    button:hover {
-      background: var(--primary-hover);
+    .url-bar {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
     }
+
+    @media (max-width: 520px) {
+      .url-bar { grid-template-columns: 1fr; }
+    }
+
+    button {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s, background 0.15s;
+    }
+
+    button:hover { background: var(--primary-hover); }
+    button:active { opacity: 0.85; }
 
     button.secondary {
       background: var(--bg);
@@ -172,198 +179,612 @@
       border: 1px solid var(--border);
     }
 
-    .controls-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-      gap: 10px;
-      margin-top: 12px;
+    button.danger {
+      background: color-mix(in srgb, var(--danger) 14%, transparent);
+      color: var(--danger);
+      border: 1px solid color-mix(in srgb, var(--danger) 35%, transparent);
     }
 
-    .toggle-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: var(--bg);
-      padding: 10px 14px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      font-size: 0.88rem;
-    }
-
-    .metrics-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 10px;
-      margin-top: 14px;
-    }
-
-    .metric-box {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 12px;
-    }
-
-    .metric-label {
-      font-size: 0.75rem;
-      color: var(--muted);
-      margin-bottom: 4px;
-    }
-
-    .metric-value {
-      font-size: 1.05rem;
-      font-weight: 700;
-    }
-
-    details {
-      margin-top: 12px;
-      border-top: 1px solid var(--border);
-      padding-top: 12px;
-    }
-
-    summary {
-      font-weight: 600;
-      font-size: 0.9rem;
-      cursor: pointer;
-      color: var(--primary);
-      user-select: none;
-    }
-
-    .proxy-panel {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      margin-top: 12px;
-    }
-
-    .proxy-row {
-      display: grid;
-      grid-template-columns: 1fr auto;
-      gap: 10px;
-    }
-
-    .player-wrapper {
+    .player-wrap {
       position: relative;
       width: 100%;
       aspect-ratio: 16 / 9;
       background: #000;
-      border-radius: 14px;
+      border-radius: 12px;
       overflow: hidden;
     }
 
-    video, iframe {
+    .player-wrap video,
+    .player-wrap iframe {
       width: 100%;
       height: 100%;
-      border: none;
+      border: 0;
       display: block;
+      background: #000;
     }
 
-    .log-header {
+    .hidden { display: none !important; }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    @media (max-width: 520px) {
+      .stats { grid-template-columns: 1fr 1fr; }
+    }
+
+    .stat {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+    }
+
+    .stat .label { font-size: 0.72rem; color: var(--muted); }
+    .stat .value { font-size: 1rem; font-weight: 700; margin-top: 2px; word-break: break-word; }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (max-width: 600px) {
+      .controls-grid { grid-template-columns: 1fr; }
+    }
+
+    .field {
       display: flex;
-      justify-content: space-between;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    label.toggle {
+      display: inline-flex;
       align-items: center;
-      margin-bottom: 8px;
-      font-size: 0.85rem;
-      font-weight: 600;
+      gap: 7px;
+      font-size: 0.84rem;
+      color: var(--text);
+      cursor: pointer;
+      user-select: none;
     }
 
     .log-box {
       background: var(--log-bg);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 12px;
-      height: 160px;
+      color: var(--log-text);
+      border-radius: 10px;
+      padding: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.76rem;
+      max-height: 210px;
       overflow-y: auto;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.78rem;
-      line-height: 1.5;
       display: flex;
       flex-direction: column;
       gap: 4px;
     }
 
-    .log-line { word-break: break-all; }
-    .log-info { color: var(--text); }
-    .log-success { color: var(--success); }
-    .log-warn { color: var(--warn); }
-    .log-error { color: var(--error); }
+    .log-line { word-break: break-word; }
+    .log-line.info { color: #93c5fd; }
+    .log-line.ok { color: #86efac; }
+    .log-line.warn { color: #fcd34d; }
+    .log-line.err { color: #fca5a5; }
   </style>
 </head>
 <body>
-  <div class="container">
+  <div class="app">
     <header>
       <div class="brand">
-        <img src="./icon.png" alt="LoopStream Logo" onerror="this.style.display='none'" />
-        <h1>LoopStream PWA</h1>
+        <img src="icon.png" alt="LoopStream" onerror="this.style.display='none'" />
+        <div>
+          <h1>LoopStream PWA</h1>
+          <p>Relay Worker • Auto-Fallback • Media Session</p>
+        </div>
       </div>
-      <div class="badge-group">
-        <div class="badge" id="proxyStatusBadge">Proxy: Bật</div>
-        <div class="badge" id="ipDisplay" title="Nhấn để kiểm tra lại IP">IP gốc: Đang kiểm tra...</div>
-      </div>
+      <span id="statusBadge" class="badge">Chưa phát</span>
     </header>
 
-    <div class="card">
-      <div class="input-group">
-        <input type="url" id="videoUrl" placeholder="Dán link video (.mp4, .webm hoặc YouTube)..." required />
-        <button id="loadBtn">Phát Video</button>
+    <!-- Link Input -->
+    <section class="card">
+      <div class="url-bar">
+        <input id="videoUrl" type="url" placeholder="Dán link .mp4, .webm hoặc YouTube..." autocomplete="off" />
+        <button id="playBtn">Phát &amp; Lặp</button>
       </div>
 
+      <div class="row">
+        <label class="toggle">
+          <input id="useWorker" type="checkbox" checked />
+          Ưu tiên Cloudflare Worker Relay
+        </label>
+        <label class="toggle">
+          <input id="autoFallback" type="checkbox" checked />
+          Tự động Fallback khi Worker/Proxy lỗi
+        </label>
+        <label class="toggle">
+          <input id="autoLoop" type="checkbox" checked />
+          Tự lặp khi kết thúc
+        </label>
+      </div>
+    </section>
+
+    <!-- Player -->
+    <section class="card">
+      <div id="playerWrap" class="player-wrap">
+        <video id="videoEl" controls playsinline webkit-playsinline preload="metadata"></video>
+        <iframe id="ytFrame" class="hidden" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>
+      </div>
+
+      <div class="row">
+        <button id="fullscreenBtn" class="secondary">Toàn màn hình</button>
+        <button id="retryRelayBtn" class="secondary">Thử lại bằng Relay</button>
+        <button id="forceDirectBtn" class="secondary">Phát trực tiếp</button>
+        <button id="resetCountBtn" class="danger">Reset đếm 24h</button>
+      </div>
+
+      <div class="stats">
+        <div class="stat">
+          <div class="label">Vòng lặp (24h gần nhất)</div>
+          <div id="loopCount24h" class="value">0</div>
+        </div>
+        <div class="stat">
+          <div class="label">Nguồn đang phát</div>
+          <div id="activeRoute" class="value">—</div>
+        </div>
+        <div class="stat">
+          <div class="label">Lần Fallback</div>
+          <div id="fallbackCount" class="value">0</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Proxy & Worker Settings -->
+    <section class="card">
       <div class="controls-grid">
-        <label class="toggle-item">
-          <span>Vòng lặp tự động</span>
-          <input type="checkbox" id="loopToggle" checked />
-        </label>
-        <label class="toggle-item">
-          <span>Xoay vòng Proxy</span>
-          <input type="checkbox" id="rotateProxyToggle" checked />
-        </label>
-        <button class="secondary" id="fullscreenBtn">Toàn màn hình</button>
-      </div>
-
-      <!-- Khu vực thống kê 24h & Trạng thái -->
-      <div class="metrics-grid">
-        <div class="metric-box">
-          <div class="metric-label">Số vòng trong 24h</div>
-          <div class="metric-value" id="loop24hCounter">0 vòng</div>
+        <div class="field">
+          <span>Chế độ xoay vòng Proxy</span>
+          <select id="proxyMode">
+            <option value="sequential">Tuần tự (Sequential)</option>
+            <option value="random">Ngẫu nhiên (Random)</option>
+          </select>
         </div>
-        <div class="metric-box">
-          <div class="metric-label">Node / Proxy hiện tại</div>
-          <div class="metric-value" id="activeProxyDisplay" style="font-size: 0.9rem;">Worker Edge</div>
-        </div>
-        <div class="metric-box">
-          <div class="metric-label">Trạng thái phát</div>
-          <div class="metric-value" id="statusText" style="font-size: 0.9rem; color: var(--primary);">Sẵn sàng</div>
+        <div class="field">
+          <span>Timeout mỗi nguồn trước khi Fallback (giây)</span>
+          <input id="timeoutSec" type="number" min="4" max="30" value="10" />
         </div>
       </div>
 
-      <!-- Bảng cấu hình Rotating Proxy -->
-      <details id="proxySettings">
-        <summary>Cấu hình Worker Relay & Danh sách Proxy</summary>
-        <div class="proxy-panel">
-          <div class="proxy-row">
-            <input type="url" id="relayUrl" value="https://loopstream.nguyen-hercules0.workers.dev/" placeholder="URL Cloudflare Worker Relay" />
-            <select id="rotateMode" style="width: auto;">
-              <option value="sequential">Xoay tuần tự</option>
-              <option value="random">Xoay ngẫu nhiên</option>
-            </select>
-          </div>
-          <textarea id="proxyList" rows="3" placeholder="Nhập danh sách Proxy (mỗi dòng 1 địa chỉ, bỏ trống để dùng tự động IP Edge của Worker)"></textarea>
-          <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px;">
-            <span style="font-size: 0.8rem; color: var(--muted);" id="proxyCountText">Đã nạp: 0 proxy tùy chỉnh</span>
-            <button class="secondary" id="saveProxyBtn" type="button">Lưu cấu hình</button>
-          </div>
-        </div>
-      </details>
-    </div>
-
-    <div class="card" style="padding: 10px;">
-      <div class="player-wrapper" id="playerContainer">
-        <video id="htmlVideo" playsinline controls crossorigin="anonymous"></video>
-        <iframe id="ytFrame" style="display:none;" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>
+      <div class="field">
+        <span>Danh sách Rotating Proxy (mỗi dòng 1 proxy — để trống nếu chỉ dùng Worker)</span>
+        <textarea id="proxyList" placeholder="http://user:pass@host:port&#10;https://proxy-example.com"></textarea>
       </div>
-    </div>
 
-    <!-- Khu vực Status / Log chi tiết -->
-    <div class="card">
-      <div class="log-header">
-        <span>Nhật ký hoạt động (Status / Log)</span>
+      <div class="field">
+        <span>URL Cloudflare Worker Relay</span>
+        <input id="workerBase" type="url" value="https://loopstream.nguyen-hercules0.workers.dev/" />
+      </div>
+    </section>
+
+    <!-- Status Log -->
+    <section class="card">
+      <div class="row" style="justify-content: space-between;">
+        <strong style="font-size: 0.9rem;">Nhật ký hoạt động (Status / Log)</strong>
+        <button id="clearLogBtn" class="secondary" style="padding: 6px 10px; font-size: 0.78rem;">Xoá Log</button>
+      </div>
+      <div id="logBox" class="log-box" aria-live="polite"></div>
+    </section>
+  </div>
+
+  <script>
+    const DEFAULT_WORKER = "https://loopstream.nguyen-hercules0.workers.dev/";
+    const STORAGE_KEY = "loopstream_state_v2";
+    const DAY_MS = 24 * 60 * 60 * 1000;
+
+    const el = {
+      videoUrl: document.getElementById("videoUrl"),
+      playBtn: document.getElementById("playBtn"),
+      useWorker: document.getElementById("useWorker"),
+      autoFallback: document.getElementById("autoFallback"),
+      autoLoop: document.getElementById("autoLoop"),
+      playerWrap: document.getElementById("playerWrap"),
+      video: document.getElementById("videoEl"),
+      ytFrame: document.getElementById("ytFrame"),
+      fullscreenBtn: document.getElementById("fullscreenBtn"),
+      retryRelayBtn: document.getElementById("retryRelayBtn"),
+      forceDirectBtn: document.getElementById("forceDirectBtn"),
+      resetCountBtn: document.getElementById("resetCountBtn"),
+      loopCount24h: document.getElementById("loopCount24h"),
+      activeRoute: document.getElementById("activeRoute"),
+      fallbackCount: document.getElementById("fallbackCount"),
+      proxyMode: document.getElementById("proxyMode"),
+      timeoutSec: document.getElementById("timeoutSec"),
+      proxyList: document.getElementById("proxyList"),
+      workerBase: document.getElementById("workerBase"),
+      statusBadge: document.getElementById("statusBadge"),
+      logBox: document.getElementById("logBox"),
+      clearLogBtn: document.getElementById("clearLogBtn"),
+    };
+
+    const state = {
+      currentSource: "",
+      isYouTube: false,
+      loopTimestamps: [],
+      proxyCursor: 0,
+      fallbackQueue: [],
+      queueIndex: -1,
+      fallbackAttempts: 0,
+      loadTimer: null,
+      activeCandidate: null,
+      switching: false,
+    };
+
+    function log(msg, level = "info") {
+      const time = new Date().toLocaleTimeString("vi-VN", { hour12: false });
+      const line = document.createElement("div");
+      line.className = `log-line ${level}`;
+      line.textContent = `[${time}] ${msg}`;
+      el.logBox.prepend(line);
+      while (el.logBox.children.length > 150) {
+        el.logBox.removeChild(el.logBox.lastChild);
+      }
+    }
+
+    function setBadge(text, type = "") {
+      el.statusBadge.textContent = text;
+      el.statusBadge.className = `badge ${type}`.trim();
+    }
+
+    function saveSettings() {
+      const payload = {
+        lastUrl: el.videoUrl.value.trim(),
+        useWorker: el.useWorker.checked,
+        autoFallback: el.autoFallback.checked,
+        autoLoop: el.autoLoop.checked,
+        proxyMode: el.proxyMode.value,
+        timeoutSec: Number(el.timeoutSec.value) || 10,
+        proxyList: el.proxyList.value,
+        workerBase: el.workerBase.value.trim() || DEFAULT_WORKER,
+        loopTimestamps: prune24h(state.loopTimestamps),
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+    }
+
+    function loadSettings() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+        if (raw.lastUrl) el.videoUrl.value = raw.lastUrl;
+        if (typeof raw.useWorker === "boolean") el.useWorker.checked = raw.useWorker;
+        if (typeof raw.autoFallback === "boolean") el.autoFallback.checked = raw.autoFallback;
+        if (typeof raw.autoLoop === "boolean") el.autoLoop.checked = raw.autoLoop;
+        if (raw.proxyMode) el.proxyMode.value = raw.proxyMode;
+        if (raw.timeoutSec) el.timeoutSec.value = raw.timeoutSec;
+        if (typeof raw.proxyList === "string") el.proxyList.value = raw.proxyList;
+        if (raw.workerBase) el.workerBase.value = raw.workerBase;
+        if (Array.isArray(raw.loopTimestamps)) {
+          state.loopTimestamps = prune24h(raw.loopTimestamps);
+        }
+      } catch (e) {
+        log("Không đọc được cấu hình lưu trữ cục bộ: " + e.message, "warn");
+      }
+      renderLoopCount();
+    }
+
+    function prune24h(list) {
+      const cutoff = Date.now() - DAY_MS;
+      return list.filter((ts) => typeof ts === "number" && ts >= cutoff);
+    }
+
+    function renderLoopCount() {
+      state.loopTimestamps = prune24h(state.loopTimestamps);
+      el.loopCount24h.textContent = String(state.loopTimestamps.length);
+    }
+
+    function recordLoop() {
+      state.loopTimestamps.push(Date.now());
+      renderLoopCount();
+      saveSettings();
+      log(`Hoàn tất 1 vòng lặp (24h: ${state.loopTimestamps.length})`, "ok");
+    }
+
+    function extractYouTubeId(url) {
+      try {
+        const u = new URL(url);
+        if (u.hostname.includes("youtu.be")) return u.pathname.slice(1);
+        if (u.hostname.includes("youtube.com")) {
+          if (u.searchParams.get("v")) return u.searchParams.get("v");
+          const parts = u.pathname.split("/").filter(Boolean);
+          const idx = parts.findIndex((p) => p === "embed" || p === "shorts");
+          if (idx !== -1 && parts[idx + 1]) return parts[idx + 1];
+        }
+      } catch (_) {}
+      return null;
+    }
+
+    function getProxyList() {
+      return el.proxyList.value
+        .split(/\r?\n/)
+        .map((s) => s.trim())
+        .filter(Boolean);
+    }
+
+    function orderProxies(list) {
+      if (list.length <= 1) return [...list];
+      if (el.proxyMode.value === "random") {
+        const arr = [...list];
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+      }
+      const start = state.proxyCursor % list.length;
+      state.proxyCursor = (start + 1) % list.length;
+      return [...list.slice(start), ...list.slice(0, start)];
+    }
+
+    function normalizeWorkerBase() {
+      const base = (el.workerBase.value.trim() || DEFAULT_WORKER).replace(/\/+$/, "");
+      return `${base}/`;
+    }
+
+    function buildRelayUrl(targetUrl, proxy = "") {
+      const base = normalizeWorkerBase();
+      const params = new URLSearchParams({ url: targetUrl });
+      if (proxy) params.set("proxy", proxy);
+      return `${base}?${params.toString()}`;
+    }
+
+    function buildFallbackQueue(rawUrl, forceDirect = false) {
+      if (forceDirect) {
+        return [{ type: "direct", label: "Trực tiếp", url: rawUrl, proxy: "" }];
+      }
+
+      const queue = [];
+      if (el.useWorker.checked) {
+        const proxies = orderProxies(getProxyList());
+        for (const p of proxies) {
+          const shortProxy = p.length > 28 ? p.slice(0, 28) + "…" : p;
+          queue.push({
+            type: "worker-proxy",
+            label: `Worker + Proxy (${shortProxy})`,
+            url: buildRelayUrl(rawUrl, p),
+            proxy: p,
+          });
+        }
+        queue.push({
+          type: "worker",
+          label: "Worker Relay (không Proxy)",
+          url: buildRelayUrl(rawUrl),
+          proxy: "",
+        });
+      }
+
+      queue.push({
+        type: "direct",
+        label: "Phát trực tiếp",
+        url: rawUrl,
+        proxy: "",
+      });
+
+      return queue;
+    }
+
+    function clearLoadTimer() {
+      if (state.loadTimer) {
+        clearTimeout(state.loadTimer);
+        state.loadTimer = null;
+      }
+    }
+
+    function describeMediaError(err) {
+      if (!err) return "Lỗi phát không xác định";
+      switch (err.code) {
+        case MediaError.MEDIA_ERR_ABORTED:
+          return "MEDIA_ERR_ABORTED (luồng bị hủy)";
+        case MediaError.MEDIA_ERR_NETWORK:
+          return "MEDIA_ERR_NETWORK (lỗi mạng / CORS / Worker hoặc Proxy trả lỗi)";
+        case MediaError.MEDIA_ERR_DECODE:
+          return "MEDIA_ERR_DECODE (không giải mã được luồng video)";
+        case MediaError.MEDIA_ERR_SRC_NOT_SUPPORTED:
+          return "MEDIA_ERR_SRC_NOT_SUPPORTED (định dạng không hỗ trợ hoặc HTTP 4xx/5xx)";
+        default:
+          return err.message || `Mã lỗi media ${err.code}`;
+      }
+    }
+
+    function setupMediaSession(titleText) {
+      if (!("mediaSession" in navigator)) return;
+      try {
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: titleText,
+          artist: "LoopStream PWA",
+          artwork: [{ src: "icon.png", sizes: "512x512", type: "image/png" }],
+        });
+        navigator.mediaSession.setActionHandler("play", () => el.video.play().catch(() => {}));
+        navigator.mediaSession.setActionHandler("pause", () => el.video.pause());
+        navigator.mediaSession.setActionHandler("stop", () => {
+          el.video.pause();
+          el.video.currentTime = 0;
+        });
+      } catch (_) {}
+    }
+
+    function tryNextCandidate(reason) {
+      clearLoadTimer();
+      const prev = state.activeCandidate;
+
+      if (!el.autoFallback.checked) {
+        setBadge("Lỗi phát", "err");
+        log(`Dừng tại [${prev ? prev.label : "không rõ"}]: ${reason} (Auto-Fallback đang tắt)`, "err");
+        return;
+      }
+
+      if (state.queueIndex + 1 >= state.fallbackQueue.length) {
+        setBadge("Tất cả nguồn lỗi", "err");
+        log(`Đã thử hết mọi nguồn nhưng đều lỗi. Lỗi cuối tại [${prev ? prev.label : "?"}]: ${reason}`, "err");
+        return;
+      }
+
+      state.fallbackAttempts += 1;
+      el.fallbackCount.textContent = String(state.fallbackAttempts);
+      const nextIdx = state.queueIndex + 1;
+      const next = state.fallbackQueue[nextIdx];
+
+      log(
+        `Fallback #${state.fallbackAttempts}: [${prev ? prev.label : "?"}] lỗi (${reason}) → chuyển sang [${next.label}]`,
+        "warn"
+      );
+
+      loadCandidateAt(nextIdx);
+    }
+
+    function loadCandidateAt(index) {
+      clearLoadTimer();
+      state.queueIndex = index;
+      const candidate = state.fallbackQueue[index];
+      state.activeCandidate = candidate;
+      state.switching = true;
+
+      el.activeRoute.textContent = candidate.label;
+      setBadge(`Đang thử: ${candidate.type}`, "warn");
+      log(`Đang kết nối nguồn: ${candidate.label}`, "info");
+
+      const timeoutMs = Math.max(4, Math.min(30, Number(el.timeoutSec.value) || 10)) * 1000;
+      state.loadTimer = setTimeout(() => {
+        if (state.switching) {
+          tryNextCandidate(`Quá thời gian chờ ${timeoutMs / 1000}s không nhận dữ liệu video`);
+        }
+      }, timeoutMs);
+
+      el.video.src = candidate.url;
+      el.video.load();
+      el.video.play().catch((err) => {
+        if (err && err.name === "NotAllowedError") {
+          log("Trình duyệt chặn tự phát có tiếng — hãy bấm Play trên trình phát.", "warn");
+        }
+      });
+    }
+
+    function startPlayback(forceDirect = false) {
+      const rawUrl = el.videoUrl.value.trim();
+      if (!rawUrl) {
+        log("Vui lòng dán đường link video hợp lệ.", "warn");
+        return;
+      }
+
+      const isNewLink = rawUrl !== state.currentSource;
+      if (isNewLink) {
+        state.currentSource = rawUrl;
+        state.loopTimestamps = [];
+        renderLoopCount();
+        log("Đã dán link mới → tự động reset bộ đếm 24h về 0.", "info");
+      }
+
+      state.fallbackAttempts = 0;
+      el.fallbackCount.textContent = "0";
+      saveSettings();
+
+      const ytId = extractYouTubeId(rawUrl);
+      if (ytId) {
+        clearLoadTimer();
+        state.isYouTube = true;
+        el.video.pause();
+        el.video.classList.add("hidden");
+        el.ytFrame.classList.remove("hidden");
+        const loopParam = el.autoLoop.checked ? `&loop=1&playlist=${encodeURIComponent(ytId)}` : "";
+        el.ytFrame.src = `https://www.youtube.com/embed/${encodeURIComponent(ytId)}?autoplay=1&playsinline=1&rel=0${loopParam}`;
+        el.activeRoute.textContent = "YouTube Embed";
+        setBadge("YouTube", "ok");
+        log(`Đang phát YouTube ID: ${ytId} (không đi qua Worker Relay).`, "ok");
+        return;
+      }
+
+      state.isYouTube = false;
+      el.ytFrame.src = "";
+      el.ytFrame.classList.add("hidden");
+      el.video.classList.remove("hidden");
+
+      state.fallbackQueue = buildFallbackQueue(rawUrl, forceDirect);
+      log(
+        `Khởi tạo chuỗi nguồn (${state.fallbackQueue.length} bước): ` +
+          state.fallbackQueue.map((c) => c.label).join(" → "),
+        "info"
+      );
+
+      setupMediaSession(rawUrl.split("/").pop() || "LoopStream Video");
+      loadCandidateAt(0);
+    }
+
+    // Video Events
+    el.video.addEventListener("canplay", () => {
+      if (state.switching) {
+        state.switching = false;
+        clearLoadTimer();
+        const label = state.activeCandidate ? state.activeCandidate.label : "Trực tiếp";
+        setBadge(state.activeCandidate?.type === "direct" ? "Trực tiếp" : "Đang phát Relay", "ok");
+        log(`Kết nối thành công qua [${label}].`, "ok");
+      }
+    });
+
+    el.video.addEventListener("error", () => {
+      if (state.isYouTube || !state.currentSource) return;
+      const reason = describeMediaError(el.video.error);
+      tryNextCandidate(reason);
+    });
+
+    el.video.addEventListener("ended", () => {
+      recordLoop();
+      if (el.autoLoop.checked) {
+        el.video.currentTime = 0;
+        el.video.play().catch((err) => {
+          log("Không tự phát lại được vòng lặp: " + err.message, "warn");
+        });
+      }
+    });
+
+    // UI Controls
+    el.playBtn.addEventListener("click", () => startPlayback(false));
+    el.retryRelayBtn.addEventListener("click", () => startPlayback(false));
+    el.forceDirectBtn.addEventListener("click", () => startPlayback(true));
+
+    el.resetCountBtn.addEventListener("click", () => {
+      state.loopTimestamps = [];
+      renderLoopCount();
+      saveSettings();
+      log("Đã reset bộ đếm vòng lặp 24h về 0.", "info");
+    });
+
+    el.clearLogBtn.addEventListener("click", () => {
+      el.logBox.innerHTML = "";
+    });
+
+    el.fullscreenBtn.addEventListener("click", () => {
+      const target = state.isYouTube ? el.ytFrame : el.video;
+      if (document.fullscreenElement) {
+        document.exitFullscreen().catch(() => {});
+      } else if (target.requestFullscreen) {
+        target.requestFullscreen().catch(() => {});
+      } else if (target.webkitEnterFullscreen) {
+        target.webkitEnterFullscreen();
+      }
+    });
+
+    [el.useWorker, el.autoFallback, el.autoLoop, el.proxyMode, el.timeoutSec, el.proxyList, el.workerBase].forEach(
+      (node) => node.addEventListener("change", saveSettings)
+    );
+
+    // Service Worker Registration
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker
+        .register("./sw.js")
+        .then(() => log("Service Worker (sw.js) đã sẵn sàng.", "info"))
+        .catch((err) => log("Không đăng ký được sw.js: " + err.message, "warn"));
+    }
+
+    loadSettings();
+    log("LoopStream PWA đã khởi động (đã bật Auto-Fallback Worker/Proxy).", "ok");
+  </script>
+</body>
+</html>
