@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#0f172a" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" content="#f8fafc" media="(prefers-color-scheme: light)" />
+  <title>LoopStream PWA</title>
+  <link rel="icon" type="image/png" href="./icon.png" />
+  <link rel="apple-touch-icon" href="./icon.png" />
+  <link rel="manifest" href="./manifest.json" />
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --badge-bg: #eff6ff;
+      --badge-text: #1d4ed8;
+      --success: #16a34a;
+      --warn: #d97706;
+      --error: #dc2626;
+      --log-bg: #f1f5f9;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #090d16;
+        --card: #131b2e;
+        --text: #f1f5f9;
+        --muted: #94a3b8;
+        --border: #1e293b;
+        --primary: #3b82f6;
+        --primary-hover: #60a5fa;
+        --badge-bg: #1e3a8a;
+        --badge-text: #93c5fd;
+        --success: #4ade80;
+        --warn: #fbbf24;
+        --error: #f87171;
+        --log-bg: #0b1120;
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 16px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand img {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+    }
+
+    header h1 {
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+
+    .badge-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      font-size: 0.78rem;
+      background: var(--badge-bg);
+      color: var(--badge-text);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+    }
+
+    .input-group {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    input[type="url"], textarea, select {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    .input-group input[type="url"] {
+      flex: 1;
+      min-width: 220px;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      border-color: var(--primary);
+    }
+
+    button {
+      padding: 11px 18px;
+      border-radius: 12px;
+      border: none;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: background 0.2s;
+      white-space: nowrap;
+    }
+
+    button:hover {
+      background: var(--primary-hover);
+    }
+
+    button.secondary {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .toggle-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg);
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      font-size: 0.88rem;
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .metric-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .metric-label {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .metric-value {
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    details {
+      margin-top: 12px;
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+    }
+
+    summary {
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      color: var(--primary);
+      user-select: none;
+    }
+
+    .proxy-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .proxy-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+    }
+
+    .player-wrapper {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #000;
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    video, iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+    }
+
+    .log-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .log-box {
+      background: var(--log-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      height: 160px;
+      overflow-y: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.78rem;
+      line-height: 1.5;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .log-line { word-break: break-all; }
+    .log-info { color: var(--text); }
+    .log-success { color: var(--success); }
+    .log-warn { color: var(--warn); }
+    .log-error { color: var(--error); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <img src="./icon.png" alt="LoopStream Logo" onerror="this.style.display='none'" />
+        <h1>LoopStream PWA</h1>
+      </div>
+      <div class="badge-group">
+        <div class="badge" id="proxyStatusBadge">Proxy: Bật</div>
+        <div class="badge" id="ipDisplay" title="Nhấn để kiểm tra lại IP">IP gốc: Đang kiểm tra...</div>
+      </div>
+    </header>
+
+    <div class="card">
+      <div class="input-group">
+        <input type="url" id="videoUrl" placeholder="Dán link video (.mp4, .webm hoặc YouTube)..." required />
+        <button id="loadBtn">Phát Video</button>
+      </div>
+
+      <div class="controls-grid">
+        <label class="toggle-item">
+          <span>Vòng lặp tự động</span>
+          <input type="checkbox" id="loopToggle" checked />
+        </label>
+        <label class="toggle-item">
+          <span>Xoay vòng Proxy</span>
+          <input type="checkbox" id="rotateProxyToggle" checked />
+        </label>
+        <button class="secondary" id="fullscreenBtn">Toàn màn hình</button>
+      </div>
+
+      <!-- Khu vực thống kê 24h & Trạng thái -->
+      <div class="metrics-grid">
+        <div class="metric-box">
+          <div class="metric-label">Số vòng trong 24h</div>
+          <div class="metric-value" id="loop24hCounter">0 vòng</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label">Node / Proxy hiện tại</div>
+          <div class="metric-value" id="activeProxyDisplay" style="font-size: 0.9rem;">Worker Edge</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label">Trạng thái phát</div>
+          <div class="metric-value" id="statusText" style="font-size: 0.9rem; color: var(--primary);">Sẵn sàng</div>
+        </div>
+      </div>
+
+      <!-- Bảng cấu hình Rotating Proxy -->
+      <details id="proxySettings">
+        <summary>Cấu hình Worker Relay & Danh sách Proxy</summary>
+        <div class="proxy-panel">
+          <div class="proxy-row">
+            <input type="url" id="relayUrl" value="https://loopstream.nguyen-hercules0.workers.dev/" placeholder="URL Cloudflare Worker Relay" />
+            <select id="rotateMode" style="width: auto;">
+              <option value="sequential">Xoay tuần tự</option>
+              <option value="random">Xoay ngẫu nhiên</option>
+            </select>
+          </div>
+          <textarea id="proxyList" rows="3" placeholder="Nhập danh sách Proxy (mỗi dòng 1 địa chỉ, bỏ trống để dùng tự động IP Edge của Worker)"></textarea>
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px;">
+            <span style="font-size: 0.8rem; color: var(--muted);" id="proxyCountText">Đã nạp: 0 proxy tùy chỉnh</span>
+            <button class="secondary" id="saveProxyBtn" type="button">Lưu cấu hình</button>
+          </div>
+        </div>
+      </details>
+    </div>
+
+    <div class="card" style="padding: 10px;">
+      <div class="player-wrapper" id="playerContainer">
+        <video id="htmlVideo" playsinline controls crossorigin="anonymous"></video>
+        <iframe id="ytFrame" style="display:none;" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>
+      </div>
+    </div>
+
+    <!-- Khu vực Status / Log chi tiết -->
+    <div class="card">
+      <div class="log-header">
+        <span>Nhật ký hoạt động (Status / Log)</span>
