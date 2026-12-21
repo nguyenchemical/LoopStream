@@ -6,142 +6,80 @@
   <title>LoopStream</title>
   <link rel="icon" type="image/png" href="icon.png" />
   <link rel="apple-touch-icon" href="icon.png" />
-  <link rel="apple-touch-icon" sizes="180x180" href="icon.png" />
-  <meta name="theme-color" content="#0b1120" media="(prefers-color-scheme: dark)" />
-  <meta name="theme-color" content="#f8fafc" media="(prefers-color-scheme: light)" />
-  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#0b1120" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="LoopStream" />
-  <meta name="application-name" content="LoopStream" />
-  <link id="pwa-manifest-link" rel="manifest" href="manifest.json" />
   <style>
-    :root {
-      --bg: #0b1120;
-      --card: #111827;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --border: #1e293b;
-      --accent: #ef4444;
-      --accent-2: #f59e0b;
-      --ok: #22c55e;
-      --err: #f87171;
-      --safe-t: env(safe-area-inset-top, 0px);
-      --safe-b: env(safe-area-inset-bottom, 0px);
-    }
-    body.light {
-      --bg: #f8fafc;
-      --card: #ffffff;
-      --text: #0f172a;
-      --muted: #475569;
-      --border: #e2e8f0;
-    }
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    html, body { margin: 0; min-height: 100dvh; background: var(--bg); color: var(--text); font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
-    body {
-      padding: calc(10px + var(--safe-t)) calc(12px + env(safe-area-inset-right, 0px)) calc(18px + var(--safe-b)) calc(12px + env(safe-area-inset-left, 0px));
-    }
-    .wrap { max-width: 920px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
-
-    /* Header: Logo lớn KHÔNG khung viền */
-    .hdr { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 4px 2px; flex-wrap: wrap; }
-    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
-    .logo-frameless {
-      width: 58px; height: 58px; object-fit: contain;
-      border: none !important; outline: none !important; box-shadow: none !important;
-      background: transparent !important; border-radius: 0 !important; padding: 0 !important;
-      cursor: pointer; flex-shrink: 0; user-select: none;
-    }
-    .brand h1 { margin: 0; font-size: 1.25rem; font-weight: 800; letter-spacing: -0.02em; }
-    .brand p { margin: 2px 0 0; font-size: 0.78rem; color: var(--muted); }
-    .hdr-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-    .chip { font-size: 0.74rem; padding: 6px 10px; border-radius: 999px; border: 1px solid var(--border); background: var(--card); color: var(--text); cursor: pointer; }
-    .chip.ok { color: var(--ok); border-color: rgba(34,197,94,.4); }
-    .chip.err { color: var(--err); border-color: rgba(248,113,113,.4); }
-
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
-    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    .url-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
-    @media (max-width: 560px) { .url-row { grid-template-columns: 1fr; } }
-    input, select, textarea {
-      width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border);
-      border-radius: 10px; padding: 10px 12px; font-size: 0.9rem; outline: none;
-    }
-    textarea { min-height: 68px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.8rem; }
-    button { border: none; border-radius: 10px; padding: 10px 14px; font-weight: 700; font-size: 0.86rem; cursor: pointer; background: var(--accent); color: #fff; }
-    button.sec { background: var(--bg); color: var(--text); border: 1px solid var(--border); }
-    button.warn { background: var(--accent-2); color: #111; }
-    button:disabled { opacity: 0.55; cursor: not-allowed; }
-    label.ck { display: inline-flex; align-items: center; gap: 6px; font-size: 0.82rem; cursor: pointer; }
-
-    .player { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 12px; overflow: hidden; }
-    .player video, .player iframe { width: 100%; height: 100%; border: 0; display: block; }
-    .hidden { display: none !important; }
-
-    table.st { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
-    table.st th, table.st td { padding: 7px 10px; border-bottom: 1px solid var(--border); text-align: left; }
-    table.st th { width: 34%; color: var(--muted); font-weight: 600; }
-    table.st tr:last-child th, table.st tr:last-child td { border-bottom: 0; }
-    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; word-break: break-all; }
-
-    .log { background: #030712; color: #cbd5e1; border-radius: 10px; padding: 10px; max-height: 210px; overflow-y: auto; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.75rem; display: flex; flex-direction: column; gap: 4px; }
-    .log .ok { color: #86efac; } .log .warn { color: #fcd34d; } .log .err { color: #fca5a5; }
-
-    /* Gate & Admin Modal */
-    html.ls-pending body > *:not(#ls-gate) { visibility: hidden !important; }
-    #ls-gate, #ls-adm-modal, #ls-panel { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; padding: 16px; background: rgba(2,6,23,.86); z-index: 9999; }
-    #ls-gate.on, #ls-adm-modal.on { display: flex; }
-    #ls-panel.on { display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; padding: 0; background: var(--bg); }
-    .box { width: 100%; max-width: 390px; background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 10px; }
-    .box h2 { margin: 0; font-size: 1.05rem; text-align: center; }
-    .box p { margin: 0; font-size: 0.78rem; color: var(--muted); text-align: center; }
-    .err-txt { font-size: 0.78rem; color: var(--err); text-align: center; min-height: 1.1em; }
-    .ok-txt { color: var(--ok); }
-    .p-top { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; border-bottom: 1px solid var(--border); background: var(--card); }
-    .p-tabs { display: flex; gap: 6px; padding: 8px 12px; background: var(--card); border-bottom: 1px solid var(--border); }
-    .p-tabs button { flex: 1; }
-    .p-body { flex: 1; overflow: auto; padding: 12px; display: flex; flex-direction: column; gap: 10px; max-width: 920px; width: 100%; margin: 0 auto; }
-    .dev-item { border: 1px solid var(--border); border-radius: 12px; padding: 10px; font-size: 0.78rem; display: flex; flex-direction: column; gap: 4px; }
+    :root { --bg:#0b1120; --card:#111827; --text:#f1f5f9; --muted:#94a3b8; --border:#1e293b; --accent:#ef4444; --accent-2:#f59e0b; --ok:#22c55e; --err:#f87171; }
+    body.light { --bg:#f8fafc; --card:#ffffff; --text:#0f172a; --muted:#475569; --border:#e2e8f0; }
+    * { box-sizing:border-box; }
+    html,body { margin:0; min-height:100dvh; background:var(--bg); color:var(--text); font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; }
+    body { padding:calc(10px + env(safe-area-inset-top,0px)) calc(14px + env(safe-area-inset-right,0px)) calc(18px + env(safe-area-inset-bottom,0px)) calc(14px + env(safe-area-inset-left,0px)); }
+    .wrap { width:100%; max-width:100%; display:flex; flex-direction:column; gap:12px; }
+    .hdr { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+    .brand { display:flex; align-items:center; gap:12px; min-width:0; }
+    .logo-frameless { width:64px; height:64px; object-fit:contain; border:none!important; outline:none!important; box-shadow:none!important; background:transparent!important; border-radius:0!important; flex-shrink:0; }
+    .brand h1 { margin:0; font-size:1.3rem; font-weight:800; white-space:nowrap; }
+    .brand p { margin:2px 0 0; font-size:0.78rem; color:var(--muted); }
+    .chip { font-size:0.75rem; padding:6px 10px; border-radius:999px; border:1px solid var(--border); background:var(--card); color:var(--text); cursor:pointer; }
+    .chip.ok { color:var(--ok); border-color:rgba(34,197,94,.4); } .chip.err { color:var(--err); border-color:rgba(248,113,113,.4); }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:12px; display:flex; flex-direction:column; gap:10px; }
+    .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+    .url-row { display:grid; grid-template-columns:1fr auto; gap:8px; }
+    @media (max-width:560px) { .url-row { grid-template-columns:1fr; } }
+    input,select,textarea { width:100%; background:var(--bg); color:var(--text); border:1px solid var(--border); border-radius:10px; padding:10px 12px; font-size:0.92rem; }
+    button { border:none; border-radius:10px; padding:10px 14px; font-weight:700; cursor:pointer; background:var(--accent); color:#fff; }
+    button.sec { background:var(--bg); color:var(--text); border:1px solid var(--border); }
+    button.warn { background:var(--accent-2); color:#111; }
+    .player { width:100%; aspect-ratio:16/9; max-height:62dvh; background:#000; border-radius:12px; overflow:hidden; }
+    .player video,.player iframe { width:100%; height:100%; border:0; display:block; }
+    .hidden { display:none!important; }
+    table.st { width:100%; border-collapse:collapse; font-size:0.84rem; }
+    table.st th,table.st td { padding:7px 10px; border-bottom:1px solid var(--border); text-align:left; }
+    table.st th { width:28%; color:var(--muted); }
+    .log { background:#030712; color:#cbd5e1; border-radius:10px; padding:10px; max-height:220px; overflow:auto; font-family:ui-monospace,Menlo,monospace; font-size:0.76rem; }
+    html.ls-pending body > *:not(#ls-gate) { visibility:hidden!important; }
+    #ls-gate { position:fixed; inset:0; display:none; align-items:center; justify-content:center; padding:16px; background:rgba(2,6,23,.88); z-index:9999; }
+    #ls-gate.on { display:flex; }
+    .box { width:100%; max-width:400px; background:var(--card); border:1px solid var(--border); border-radius:16px; padding:20px; display:flex; flex-direction:column; gap:10px; }
+    .err-txt { font-size:0.8rem; color:var(--err); text-align:center; min-height:1.1em; }
   </style>
 </head>
 <body>
   <div class="wrap">
     <header class="hdr">
       <div class="brand">
-        <img id="headerLogo" src="icon.png" alt="LoopStream" class="logo-frameless" title="Chạm 7 lần để mở Admin" />
+        <img id="headerLogo" src="icon.png" alt="LoopStream" class="logo-frameless" onerror="this.style.display='none'" />
         <div>
           <h1>LoopStream</h1>
           <p id="deviceSubtitle">Thiết bị: đang nhận diện…</p>
         </div>
       </div>
-      <div class="hdr-actions">
+      <div class="row">
         <button type="button" class="chip" id="themeBtn">🌙</button>
-        <button type="button" class="chip" id="adminOpenBtn">🛡️ Admin</button>
         <span class="chip" id="connBadge">Chưa phát</span>
       </div>
     </header>
 
     <section class="card">
       <div class="url-row">
-        <input id="videoUrl" type="url" placeholder="Dán link .mp4, .webm hoặc YouTube…" autocomplete="off" />
+        <input id="videoUrl" type="url" placeholder="Dán link .mp4, .webm hoặc YouTube…" />
         <button id="playBtn" type="button">Phát &amp; Lặp</button>
       </div>
       <div class="row">
-        <label class="ck"><input id="useWorker" type="checkbox" checked /> Worker Relay</label>
-        <label class="ck"><input id="autoFallback" type="checkbox" checked /> Tự Fallback</label>
-        <label class="ck"><input id="autoLoop" type="checkbox" checked /> Tự lặp</label>
-        <label class="ck"><input id="kvSyncToggle" type="checkbox" checked /> Đồng bộ KV tiết kiệm</label>
+        <label><input id="useWorker" type="checkbox" checked /> Worker Relay</label>
+        <label><input id="autoFallback" type="checkbox" checked /> Tự Fallback</label>
+        <label><input id="autoLoop" type="checkbox" checked /> Tự lặp</label>
       </div>
     </section>
 
     <section class="card">
       <div class="player">
         <video id="videoEl" controls playsinline webkit-playsinline preload="metadata"></video>
-        <iframe id="ytFrame" class="hidden" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>
+        <iframe id="ytFrame" class="hidden" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>
       </div>
       <div class="row">
         <button type="button" class="sec" id="directBtn">Phát trực tiếp</button>
-        <button type="button" class="sec" id="syncKvBtn">Đồng bộ KV</button>
         <button type="button" class="sec" id="exportLogBtn">Xuất Log .txt</button>
         <button type="button" class="warn" id="reset24hBtn">Reset 24h</button>
       </div>
@@ -149,618 +87,144 @@
 
     <section class="card">
       <strong>Status chi tiết</strong>
-      <table class="st">
-        <tbody>
-          <tr><th>Thiết bị đăng nhập</th><td id="stDevice" class="mono">—</td></tr>
-          <tr><th>Trạng thái</th><td id="stState">Chờ bắt đầu</td></tr>
-          <tr><th>Vòng lặp (Phiên / 24h)</th><td id="stLoops" class="mono">0 / 0</td></tr>
-          <tr><th>Route / Proxy</th><td id="stRoute" class="mono">—</td></tr>
-          <tr><th>Đồng bộ KV gần nhất</th><td id="stKvSync" class="mono">—</td></tr>
-          <tr><th>Lỗi gần nhất</th><td id="stErr" class="mono">Không có</td></tr>
-        </tbody>
-      </table>
+      <table class="st"><tbody>
+        <tr><th>Thiết bị</th><td id="stDevice">—</td></tr>
+        <tr><th>Trạng thái</th><td id="stState">Chờ bắt đầu</td></tr>
+        <tr><th>Vòng lặp (24h)</th><td id="stLoops">0</td></tr>
+        <tr><th>Lỗi gần nhất</th><td id="stErr">Không có</td></tr>
+      </tbody></table>
     </section>
 
     <section class="card">
-      <div class="row">
-        <select id="workerBase">
-          <option value="https://loopstream.nguyen-hercules0.workers.dev/">https://loopstream.nguyen-hercules0.workers.dev/</option>
-          <option value="https://claude.phhnguy3n.workers.dev/">https://claude.phhnguy3n.workers.dev/</option>
-        </select>
-        <select id="proxyMode">
-          <option value="sequential">Proxy: Tuần tự</option>
-          <option value="random">Proxy: Ngẫu nhiên</option>
-        </select>
-      </div>
-      <textarea id="proxyList" placeholder="Danh sách proxy (mỗi dòng 1 proxy, tùy chọn)"></textarea>
-    </section>
-
-    <section class="card">
-      <div class="row" style="justify-content:space-between;">
-        <strong>Log hoạt động</strong>
-        <button type="button" class="sec" id="clearLogBtn" style="padding:6px 10px;font-size:0.76rem;">Xoá Log</button>
-      </div>
-      <div id="logBox" class="log"></div>
+      <input id="workerBase" type="url" value="https://loopstream.nguyen-hercules0.workers.dev/" />
+      <div class="log" id="logBox"></div>
     </section>
   </div>
 
-  <!-- Màn hình mật khẩu / ghi nhớ thiết bị -->
   <div id="ls-gate"></div>
-  <!-- Modal khóa Admin -->
-  <div id="ls-adm-modal"></div>
-  <!-- Bảng Admin Manager -->
-  <div id="ls-panel">
-    <div class="p-top">
-      <strong>🛡️ LoopStream Admin Manager</strong>
-      <button type="button" class="sec" id="admCloseBtn">Đóng</button>
-    </div>
-    <div class="p-tabs">
-      <button type="button" class="sec" data-tab="dev">Thiết bị</button>
-      <button type="button" class="sec" data-tab="log">Nhật ký</button>
-      <button type="button" class="sec" data-tab="sec">Bảo mật</button>
-    </div>
-    <div class="p-body" id="admBody"></div>
-  </div>
 
   <script>
   (function () {
     "use strict";
-    const DAY_MS = 86400000;
-    const KV_BATCH_LOOPS = 5; // Tiết kiệm hạn mức Cloudflare Free: gộp 5 vòng mới ghi KV (hoặc khi dừng/đổi link)
-    const STORE_KEY = "loopstream_v4_state";
     const _fetch = window.fetch.bind(window);
-
-    // Manifest PWA tên LoopStream + icon.png
-    try {
-      const m = {
-        name: "LoopStream",
-        short_name: "LoopStream",
-        start_url: "./index.html",
-        display: "standalone",
-        background_color: "#0b1120",
-        theme_color: "#0b1120",
-        icons: [
-          { src: "icon.png", sizes: "192x192", type: "image/png" },
-          { src: "icon.png", sizes: "512x512", type: "image/png" }
-        ]
-      };
-      const link = document.getElementById("pwa-manifest-link");
-      if (link) link.href = URL.createObjectURL(new Blob([JSON.stringify(m)], { type: "application/json" }));
-    } catch (_) {}
-
-    function detectDeviceName() {
-      const ua = navigator.userAgent || "";
-      const plat = navigator.platform || "";
-      const touch = navigator.maxTouchPoints || 0;
-      let model = "Thiết bị";
-      if (/iPhone/i.test(ua)) model = "iPhone";
-      else if (/iPad/i.test(ua) || (/Macintosh/i.test(ua) && touch > 1)) model = "iPad";
-      else if (/Android/i.test(ua)) model = /Mobile/i.test(ua) ? "Android Phone" : "Android Tablet";
-      else if (/Mac OS X|Macintosh/i.test(ua)) model = "MacBook / Mac";
-      else if (/Windows/i.test(ua)) model = "PC Windows";
-      else if (/CrOS/i.test(ua)) model = "Chromebook";
-      else if (/Linux/i.test(ua)) model = "Linux PC";
-
-      let browser = "Browser";
-      if (/Edg\//i.test(ua)) browser = "Edge";
-      else if (/OPR\//i.test(ua)) browser = "Opera";
-      else if (/CriOS|Chrome\//i.test(ua)) browser = "Chrome";
-      else if (/FxiOS|Firefox\//i.test(ua)) browser = "Firefox";
-      else if (/Safari/i.test(ua)) browser = "Safari";
-      return `${model} · ${browser}${plat ? " (" + plat.slice(0, 16) + ")" : ""}`;
-    }
-
-    function getDeviceId() {
-      let id = localStorage.getItem("ls_dev_id");
-      if (!id || !/^[A-Za-z0-9-]{16,64}$/.test(id)) {
-        const arr = crypto.getRandomValues(new Uint8Array(16));
-        id = Array.from(arr, b => b.toString(16).padStart(2, "0")).join("");
-        localStorage.setItem("ls_dev_id", id);
-      }
-      return id;
-    }
-
-    async function kdfPassword(pw) {
-      const enc = new TextEncoder();
-      const key = await crypto.subtle.importKey("raw", enc.encode(pw), "PBKDF2", false, ["deriveBits"]);
-      const bits = await crypto.subtle.deriveBits(
-        { name: "PBKDF2", hash: "SHA-256", salt: enc.encode("LoopStream|auth|v1"), iterations: 150000 },
-        key,
-        256
-      );
-      return Array.from(new Uint8Array(bits), b => b.toString(16).padStart(2, "0")).join("");
-    }
-
     const el = {
-      headerLogo: document.getElementById("headerLogo"),
-      deviceSubtitle: document.getElementById("deviceSubtitle"),
-      themeBtn: document.getElementById("themeBtn"),
-      adminOpenBtn: document.getElementById("adminOpenBtn"),
-      connBadge: document.getElementById("connBadge"),
+      gate: document.getElementById("ls-gate"),
       videoUrl: document.getElementById("videoUrl"),
-      playBtn: document.getElementById("playBtn"),
-      useWorker: document.getElementById("useWorker"),
-      autoFallback: document.getElementById("autoFallback"),
-      autoLoop: document.getElementById("autoLoop"),
-      kvSyncToggle: document.getElementById("kvSyncToggle"),
       video: document.getElementById("videoEl"),
       ytFrame: document.getElementById("ytFrame"),
-      directBtn: document.getElementById("directBtn"),
-      syncKvBtn: document.getElementById("syncKvBtn"),
-      exportLogBtn: document.getElementById("exportLogBtn"),
-      reset24hBtn: document.getElementById("reset24hBtn"),
       workerBase: document.getElementById("workerBase"),
-      proxyMode: document.getElementById("proxyMode"),
-      proxyList: document.getElementById("proxyList"),
-      clearLogBtn: document.getElementById("clearLogBtn"),
       logBox: document.getElementById("logBox"),
       stDevice: document.getElementById("stDevice"),
       stState: document.getElementById("stState"),
       stLoops: document.getElementById("stLoops"),
-      stRoute: document.getElementById("stRoute"),
-      stKvSync: document.getElementById("stKvSync"),
       stErr: document.getElementById("stErr"),
-      gate: document.getElementById("ls-gate"),
-      admModal: document.getElementById("ls-adm-modal"),
-      panel: document.getElementById("ls-panel"),
-      admCloseBtn: document.getElementById("admCloseBtn"),
-      admBody: document.getElementById("admBody"),
+      connBadge: document.getElementById("connBadge"),
     };
+    const AUTH = { token: null, exp: 0 };
+    let loops = 0, logs = [];
 
-    const deviceLabel = detectDeviceName();
-    el.deviceSubtitle.textContent = `Thiết bị: ${deviceLabel}`;
-    el.stDevice.textContent = deviceLabel;
-
-    const AUTH = { enabled: false, token: null, exp: 0, admToken: null, admExp: 0 };
-    const state = {
-      currentUrl: "",
-      isYouTube: false,
-      sessionLoops: 0,
-      pendingKvLoops: 0,
-      loopTimestamps: [],
-      queue: [],
-      qIdx: -1,
-      active: null,
-      switching: false,
-      loadTimer: null,
-      lastKvSync: "—",
-      lastErr: "Không có",
-      logs: [],
-      proxyCursor: 0,
-    };
-
-    function workerBase() {
-      return (el.workerBase.value || "https://loopstream.nguyen-hercules0.workers.dev/").replace(/\/+$/, "") + "/";
+    function log(m) {
+      const line = `[${new Date().toLocaleTimeString("vi-VN",{hour12:false})}] ${m}`;
+      logs.unshift(line);
+      el.logBox.textContent = logs.slice(0, 120).join("\n");
     }
-
-    function log(msg, level = "info") {
-      const t = new Date().toLocaleTimeString("vi-VN", { hour12: false });
-      const line = `[${t}] ${msg}`;
-      state.logs.unshift(line);
-      if (state.logs.length > 300) state.logs.pop();
-      const d = document.createElement("div");
-      d.className = level;
-      d.textContent = line;
-      el.logBox.prepend(d);
+    function baseUrl() { return (el.workerBase.value || "https://loopstream.nguyen-hercules0.workers.dev/").replace(/\/+$/,"") + "/"; }
+    function devId() {
+      let id = localStorage.getItem("ls_dev_id");
+      if (!id) { id = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2,"0")).join(""); localStorage.setItem("ls_dev_id", id); }
+      return id;
     }
-
-    function prune24h(list) {
-      const cut = Date.now() - DAY_MS;
-      return (list || []).filter(x => typeof x === "number" && x >= cut);
+    function devName() {
+      const ua = navigator.userAgent;
+      const os = /iPhone/i.test(ua)?"iPhone":/iPad/i.test(ua)?"iPad":/Android/i.test(ua)?"Android":/Mac/i.test(ua)?"MacBook":"PC Windows";
+      return `${os} · ${/Edg/i.test(ua)?"Edge":/Chrome/i.test(ua)?"Chrome":"Safari"}`;
     }
-
-    function saveLocal() {
-      localStorage.setItem(STORE_KEY, JSON.stringify({
-        url: el.videoUrl.value.trim(),
-        useWorker: el.useWorker.checked,
-        autoFallback: el.autoFallback.checked,
-        autoLoop: el.autoLoop.checked,
-        kvSync: el.kvSyncToggle.checked,
-        worker: el.workerBase.value,
-        proxyMode: el.proxyMode.value,
-        proxyList: el.proxyList.value,
-        loopTimestamps: prune24h(state.loopTimestamps),
-      }));
+    async function kdf(pw) {
+      const enc = new TextEncoder();
+      const k = await crypto.subtle.importKey("raw", enc.encode(pw), "PBKDF2", false, ["deriveBits"]);
+      const bits = await crypto.subtle.deriveBits({ name:"PBKDF2", hash:"SHA-256", salt:enc.encode("LoopStream|auth|v1"), iterations:150000 }, k, 256);
+      return Array.from(new Uint8Array(bits), b => b.toString(16).padStart(2,"0")).join("");
     }
-
-    function loadLocal() {
-      try {
-        const s = JSON.parse(localStorage.getItem(STORE_KEY) || "{}");
-        if (s.url) el.videoUrl.value = s.url;
-        if (typeof s.useWorker === "boolean") el.useWorker.checked = s.useWorker;
-        if (typeof s.autoFallback === "boolean") el.autoFallback.checked = s.autoFallback;
-        if (typeof s.autoLoop === "boolean") el.autoLoop.checked = s.autoLoop;
-        if (typeof s.kvSync === "boolean") el.kvSyncToggle.checked = s.kvSync;
-        if (s.worker) el.workerBase.value = s.worker;
-        if (s.proxyMode) el.proxyMode.value = s.proxyMode;
-        if (typeof s.proxyList === "string") el.proxyList.value = s.proxyList;
-        state.loopTimestamps = prune24h(s.loopTimestamps);
-      } catch (_) {}
-      renderStatus();
-    }
-
-    function renderStatus() {
-      state.loopTimestamps = prune24h(state.loopTimestamps);
-      el.stLoops.textContent = `${state.sessionLoops} / ${state.loopTimestamps.length}`;
-      el.stRoute.textContent = state.active ? state.active.label : (state.isYouTube ? "YouTube Embed" : "—");
-      el.stKvSync.textContent = state.lastKvSync;
-      el.stErr.textContent = state.lastErr;
-    }
-
-    function loadSavedSession() {
-      try {
-        const raw = JSON.parse(localStorage.getItem("ls_tok") || sessionStorage.getItem("ls_tok") || "null");
-        if (raw && raw.token && raw.exp > Date.now()) return raw;
-      } catch (_) {}
-      return null;
-    }
-    function saveSession(token, exp, remember) {
-      localStorage.removeItem("ls_tok"); sessionStorage.removeItem("ls_tok");
-      (remember ? localStorage : sessionStorage).setItem("ls_tok", JSON.stringify({ token, exp }));
-      AUTH.token = token; AUTH.exp = exp;
-    }
-    function clearSession() {
-      localStorage.removeItem("ls_tok"); sessionStorage.removeItem("ls_tok");
-      AUTH.token = null; AUTH.exp = 0;
-    }
-
-    async function api(action, body, extraHeaders) {
-      const h = Object.assign({ "Content-Type": "application/json" }, extraHeaders || {});
+    async function api(action, body) {
+      const h = { "Content-Type":"application/json" };
       if (AUTH.token) h["X-Session"] = AUTH.token;
-      if (AUTH.admToken && AUTH.admExp > Date.now()) h["X-Admin"] = AUTH.admToken;
-      const u = `${workerBase()}?action=${encodeURIComponent(action)}&t=${Date.now()}`;
-      const r = await _fetch(u, { method: body ? "POST" : "GET", headers: h, body: body ? JSON.stringify(body) : undefined, cache: "no-store" });
-      const j = await r.json().catch(() => ({ ok: false, error: "Phản hồi không hợp lệ" }));
-      j._status = r.status;
-      return j;
+      const r = await _fetch(`${baseUrl()}?action=${action}&t=${Date.now()}`, { method: body?"POST":"GET", headers:h, body: body?JSON.stringify(body):undefined, cache:"no-store" });
+      return r.json().catch(() => ({ ok:false, error:"Lỗi phản hồi" }));
     }
 
-    function showLoginGate(note) {
+    function renderGate(mode, msgText) {
       document.documentElement.classList.remove("ls-pending");
-      el.gate.innerHTML = `
-        <form class="box" id="lsLoginForm">
-          <img src="icon.png" alt="LoopStream" class="logo-frameless" style="width:72px;height:72px;margin:0 auto" />
-          <h2>LoopStream</h2>
-          <p>${note || "Nhập mật khẩu App để mở khóa"}</p>
-          <input id="lsPw" type="password" placeholder="Mật khẩu App" required autocomplete="current-password" />
-          <input id="lsDev" type="text" value="${deviceLabel.replace(/"/g, "&quot;")}" maxlength="60" />
-          <label class="ck"><input id="lsRem" type="checkbox" checked /> Ghi nhớ thiết bị này (30 ngày)</label>
-          <button type="submit">Đăng nhập</button>
-          <div class="err-txt" id="lsGateErr"></div>
-        </form>`;
       el.gate.classList.add("on");
-      document.getElementById("lsLoginForm").addEventListener("submit", async (ev) => {
-        ev.preventDefault();
-        const err = document.getElementById("lsGateErr");
-        const pw = document.getElementById("lsPw").value;
-        const devName = document.getElementById("lsDev").value.trim() || deviceLabel;
-        const remember = document.getElementById("lsRem").checked;
-        err.textContent = "Đang xác thực…";
-        const hash = await kdfPassword(pw);
-        const res = await api("auth-login", { pw: hash, deviceId: getDeviceId(), deviceName: devName, remember });
-        if (res.ok) {
-          saveSession(res.token, res.exp, remember);
-          location.reload();
-        } else {
-          err.textContent = res.error || "Đăng nhập thất bại";
-        }
-      });
-    }
-
-    function showSetupGate() {
-      document.documentElement.classList.remove("ls-pending");
+      const isReset = mode === "reset";
       el.gate.innerHTML = `
-        <form class="box" id="lsSetupForm">
-          <img src="icon.png" alt="LoopStream" class="logo-frameless" style="width:72px;height:72px;margin:0 auto" />
-          <h2>Thiết lập mật khẩu LoopStream</h2>
-          <p>Nhập ADMIN_SETUP_KEY trên Worker và đặt mật khẩu mở App (≥ 8 ký tự)</p>
-          <input id="lsSetupKey" type="password" placeholder="ADMIN_SETUP_KEY" required />
-          <input id="lsNewPw1" type="password" placeholder="Mật khẩu mới" required />
-          <input id="lsNewPw2" type="password" placeholder="Nhập lại mật khẩu" required />
-          <button type="submit">Lưu mật khẩu</button>
-          <div class="err-txt" id="lsSetupErr"></div>
+        <form class="box" id="gateForm">
+          <h3 style="margin:0;text-align:center">${isReset ? "Đặt lại mật khẩu App" : "Đăng nhập LoopStream"}</h3>
+          ${isReset ? '<input id="setupKey" type="password" placeholder="ADMIN_SETUP_KEY trên Worker" required />' : ''}
+          <input id="pw" type="password" placeholder="${isReset ? 'Mật khẩu App mới (≥ 8 ký tự)' : 'Mật khẩu App'}" required />
+          <label style="font-size:.82rem"><input id="rem" type="checkbox" checked /> Ghi nhớ thiết bị này (30 ngày)</label>
+          <button type="submit">${isReset ? "Lưu mật khẩu mới" : "Mở App"}</button>
+          <button type="button" class="sec" id="toggleMode">${isReset ? "Quay lại đăng nhập" : "Quên mật khẩu? Đặt lại bằng ADMIN_SETUP_KEY"}</button>
+          <div class="err-txt" id="gErr">${msgText || ""}</div>
         </form>`;
-      el.gate.classList.add("on");
-      document.getElementById("lsSetupForm").addEventListener("submit", async (ev) => {
-        ev.preventDefault();
-        const err = document.getElementById("lsSetupErr");
-        const k = document.getElementById("lsSetupKey").value;
-        const p1 = document.getElementById("lsNewPw1").value;
-        const p2 = document.getElementById("lsNewPw2").value;
-        if (p1.length < 8) return (err.textContent = "Mật khẩu tối thiểu 8 ký tự");
-        if (p1 !== p2) return (err.textContent = "Mật khẩu nhập lại không khớp");
-        err.textContent = "Đang lưu…";
-        const res = await api("auth-setup", { setupKey: k, pw: await kdfPassword(p1) });
-        if (res.ok) location.reload();
-        else err.textContent = res.error || "Lỗi thiết lập";
-      });
-    }
-
-    async function bootAuth() {
-      document.documentElement.classList.add("ls-pending");
-      try {
-        const st = await api("auth-status");
-        if (!st.configured) {
-          if (st.setupAvailable) return showSetupGate();
-          document.documentElement.classList.remove("ls-pending");
+      document.getElementById("toggleMode").onclick = () => renderGate(isReset ? "login" : "reset", "");
+      document.getElementById("gateForm").onsubmit = async (e) => {
+        e.preventDefault();
+        const gErr = document.getElementById("gErr");
+        const pwHash = await kdf(document.getElementById("pw").value);
+        if (isReset) {
+          const r = await api("auth-reset", { setupKey: document.getElementById("setupKey").value, pw: pwHash });
+          if (r.ok) renderGate("login", "Đã đặt lại mật khẩu. Hãy đăng nhập.");
+          else gErr.textContent = r.error || "Đặt lại thất bại";
           return;
         }
-        AUTH.enabled = true;
-        const saved = loadSavedSession();
-        if (!saved) return showLoginGate();
-        AUTH.token = saved.token; AUTH.exp = saved.exp;
-        const me = await api("auth-me");
-        if (!me.ok) {
-          clearSession();
-          return showLoginGate(me.error || "Phiên hết hạn");
-        }
-        document.documentElement.classList.remove("ls-pending");
-        log(`Đăng nhập thành công (${deviceLabel})`, "ok");
-        syncKv("open", 0, true);
-      } catch (e) {
-        const saved = loadSavedSession();
-        if (saved) {
-          AUTH.enabled = true; AUTH.token = saved.token; AUTH.exp = saved.exp;
-          document.documentElement.classList.remove("ls-pending");
-          log("Mở chế độ ghi nhớ offline", "warn");
-        } else {
-          showLoginGate("Không kết nối được Worker");
-        }
-      }
-    }
-
-    // Admin Manager
-    let curAdminTab = "dev";
-    function openAdminGate(onDone) {
-      if (AUTH.admToken && AUTH.admExp > Date.now()) return onDone();
-      el.admModal.innerHTML = `
-        <form class="box" id="lsAdmForm">
-          <h2>Khóa Admin</h2>
-          <p>Nhập ADMIN_SETUP_KEY (hiệu lực 15 phút)</p>
-          <input id="lsAdmKey" type="password" placeholder="ADMIN_SETUP_KEY" required />
-          <button type="submit">Mở Admin Manager</button>
-          <button type="button" class="sec" id="lsAdmCancel">Huỷ</button>
-          <div class="err-txt" id="lsAdmErr"></div>
-        </form>`;
-      el.admModal.classList.add("on");
-      document.getElementById("lsAdmCancel").onclick = () => el.admModal.classList.remove("on");
-      document.getElementById("lsAdmForm").onsubmit = async (ev) => {
-        ev.preventDefault();
-        const key = document.getElementById("lsAdmKey").value;
-        const res = await api("admin-auth", { key });
-        if (res.ok) {
-          AUTH.admToken = res.adminToken; AUTH.admExp = res.exp;
-          el.admModal.classList.remove("on");
-          onDone();
-        } else {
-          document.getElementById("lsAdmErr").textContent = res.error || "Sai khóa Admin";
-        }
+        const rem = document.getElementById("rem").checked;
+        const r = await api("auth-login", { pw: pwHash, deviceId: devId(), deviceName: devName(), remember: rem });
+        if (r.ok) {
+          (rem ? localStorage : sessionStorage).setItem("ls_tok", JSON.stringify({ token: r.token, exp: r.exp }));
+          location.reload();
+        } else gErr.textContent = r.error || "Sai mật khẩu";
       };
     }
 
-    async function renderAdminTab() {
-      el.admBody.innerHTML = "<div class='box' style='max-width:none'>Đang tải…</div>";
-      if (curAdminTab === "dev") {
-        const d = await api("admin-devices");
-        if (!d.ok) return (el.admBody.innerHTML = `<div class="err-txt">${d.error || "Lỗi"}</div>`);
-        const wl = !!(d.policy && d.policy.whitelist);
-        el.admBody.innerHTML = `
-          <div class="card">
-            <div class="row">
-              <button type="button" class="sec" id="tgWlBtn">${wl ? "Tắt Whitelist" : "Bật Whitelist"}</button>
-              <button type="button" class="sec" id="testTgBtn">🔔 Test Telegram (2 tài khoản)</button>
-            </div>
-            <div style="font-size:0.78rem;color:var(--muted)">Telegram cấu hình: ${d.notify?.telegramCount || 0} đích</div>
-          </div>
-          ${(d.devices || []).map(x => `
-            <div class="dev-item">
-              <strong>${x.name || "Thiết bị"} ${x.current ? "(Hiện tại)" : ""}</strong>
-              <span class="mono">IP: ${x.ip || "?"} · ${[x.city, x.country].filter(Boolean).join(", ") || "—"}</span>
-              <span style="color:var(--muted)">Trạng thái: ${x.blocked ? "BỊ CHẶN" : x.approved ? "ĐÃ DUYỆT" : "CHỜ DUYỆT"}</span>
-              <div class="row">
-                ${!x.current ? `<button type="button" class="sec" data-act="approve" data-id="${x.id}" data-v="${!x.approved}">${x.approved ? "Thu hồi" : "Duyệt"}</button>` : ""}
-                ${!x.current ? `<button type="button" class="warn" data-act="block" data-id="${x.id}" data-v="${!x.blocked}">${x.blocked ? "Bỏ chặn" : "Chặn"}</button>` : ""}
-              </div>
-            </div>`).join("")}`;
-        document.getElementById("tgWlBtn").onclick = async () => { await api("admin-policy", { whitelist: !wl }); renderAdminTab(); };
-        document.getElementById("testTgBtn").onclick = async () => {
-          const r = await api("admin-test-alert", {});
-          alert((r.results || []).map(x => `${x.to}: ${x.ok ? "OK" : x.error}`).join("\n") || "Chưa cấu hình Telegram Secret");
-        };
-        el.admBody.querySelectorAll("button[data-act]").forEach(btn => {
-          btn.onclick = async () => {
-            const act = btn.dataset.act, id = btn.dataset.id, v = btn.dataset.v === "true";
-            if (act === "approve") await api("admin-approve", { deviceId: id, approved: v });
-            if (act === "block") await api("admin-block", { deviceId: id, blocked: v });
-            renderAdminTab();
-          };
-        });
-      } else if (curAdminTab === "log") {
-        const lg = await api("admin-log");
-        el.admBody.innerHTML = `<div class="card">${(lg.log || []).map(e => `<div class="dev-item"><strong>${e.type}</strong><span>${e.name || ""} · IP ${e.ip || "?"}</span><span style="color:var(--muted)">${new Date(e.t).toLocaleString("vi-VN")}</span></div>`).join("") || "Chưa có log"}</div>`;
-      } else {
-        el.admBody.innerHTML = `
-          <form class="card" id="chgPwForm">
-            <strong>Đổi mật khẩu mở App</strong>
-            <input id="admKeyCur" type="password" placeholder="ADMIN_SETUP_KEY hiện tại" required />
-            <input id="newAppPw" type="password" placeholder="Mật khẩu App mới (≥ 8 ký tự)" required />
-            <button type="submit">Cập nhật mật khẩu</button>
-            <div class="err-txt" id="chgPwMsg"></div>
-          </form>
-          <div class="card"><button type="button" class="warn" id="logoutAllBtn">Đăng xuất tất cả thiết bị</button></div>`;
-        document.getElementById("chgPwForm").onsubmit = async (ev) => {
-          ev.preventDefault();
-          const k = document.getElementById("admKeyCur").value;
-          const p = document.getElementById("newAppPw").value;
-          if (p.length < 8) return;
-          const r = await api("auth-change", { adminKey: k, newPw: await kdfPassword(p) });
-          document.getElementById("chgPwMsg").textContent = r.ok ? "Đã đổi mật khẩu!" : (r.error || "Lỗi");
-        };
-        document.getElementById("logoutAllBtn").onclick = async () => { await api("auth-logout-all", {}); clearSession(); location.reload(); };
+    async function boot() {
+      const name = devName();
+      el.stDevice.textContent = name;
+      document.getElementById("deviceSubtitle").textContent = `Thiết bị: ${name}`;
+      const st = await api("auth-status");
+      if (!st.configured) { document.documentElement.classList.remove("ls-pending"); return; }
+      const saved = JSON.parse(localStorage.getItem("ls_tok") || sessionStorage.getItem("ls_tok") || "null");
+      if (saved && saved.token && saved.exp > Date.now()) {
+        AUTH.token = saved.token;
+        const me = await api("auth-me");
+        if (me.ok) { document.documentElement.classList.remove("ls-pending"); log(`Đã vào App: ${name}`); return; }
       }
+      renderGate("login", "");
     }
 
-    let logoTaps = 0, lastTap = 0;
-    function triggerAdminOpen() {
-      openAdminGate(() => { el.panel.classList.add("on"); renderAdminTab(); });
-    }
-    el.headerLogo.addEventListener("click", () => {
-      const now = Date.now();
-      if (now - lastTap > 3500) logoTaps = 0;
-      lastTap = now;
-      if (++logoTaps >= 7) { logoTaps = 0; triggerAdminOpen(); }
-    });
-    el.adminOpenBtn.addEventListener("click", triggerAdminOpen);
-    el.admCloseBtn.addEventListener("click", () => el.panel.classList.remove("on"));
-    document.querySelectorAll(".p-tabs button").forEach(b => b.onclick = () => { curAdminTab = b.dataset.tab; renderAdminTab(); });
-
-    // Player & Relay Fallback
-    function ytId(u) {
-      try {
-        const x = new URL(u);
-        if (x.hostname.includes("youtu.be")) return x.pathname.slice(1);
-        if (x.hostname.includes("youtube.com")) return x.searchParams.get("v") || x.pathname.split("/").filter(Boolean).pop();
-      } catch (_) {}
-      return null;
-    }
-    function buildQueue(raw, directOnly) {
-      if (directOnly) return [{ type: "direct", label: "Trực tiếp", url: raw }];
-      const q = [];
-      if (el.useWorker.checked) {
-        const proxies = el.proxyList.value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
-        for (const p of proxies) {
-          q.push({ type: "relay-proxy", label: `Relay + Proxy (${p})`, url: `${workerBase()}?url=${encodeURIComponent(raw)}&proxy=${encodeURIComponent(p)}` });
-        }
-        q.push({ type: "relay", label: "Worker Relay", url: `${workerBase()}?url=${encodeURIComponent(raw)}` });
-      }
-      q.push({ type: "direct", label: "Trực tiếp", url: raw });
-      return q;
-    }
-
-    async function syncKv(eventName, loopsDelta, force = false) {
-      if (!el.kvSyncToggle.checked && !force) return;
-      try {
-        const res = await api("loop-sync", {
-          deviceId: getDeviceId(),
-          deviceName: deviceLabel,
-          url: state.currentUrl,
-          route: state.active ? state.active.label : (state.isYouTube ? "YouTube" : "—"),
-          event: eventName,
-          loopsDelta,
-          sessionLoops: state.sessionLoops,
-          loops24h: prune24h(state.loopTimestamps).length,
-          lastError: state.lastErr === "Không có" ? "" : state.lastErr,
-        });
-        if (res.ok) {
-          state.lastKvSync = `${new Date().toLocaleTimeString("vi-VN", { hour12: false })} (${eventName})`;
-          renderStatus();
-        }
-      } catch (_) {}
-    }
-
-    function tryNext(reason) {
-      clearTimeout(state.loadTimer);
-      state.lastErr = reason;
-      if (el.autoFallback.checked && state.qIdx + 1 < state.queue.length) {
-        const next = state.queue[++state.qIdx];
-        log(`Fallback: ${reason} → ${next.label}`, "warn");
-        loadCand(state.qIdx);
-      } else {
-        el.stState.textContent = "Lỗi phát";
-        el.connBadge.textContent = "Lỗi";
-        el.connBadge.className = "chip err";
-        log(`Dừng do lỗi: ${reason}`, "err");
-        renderStatus();
-      }
-    }
-
-    function loadCand(idx) {
-      clearTimeout(state.loadTimer);
-      const c = state.queue[idx];
-      state.active = c;
-      state.switching = true;
-      el.stState.textContent = `Đang tải (${c.type})`;
-      renderStatus();
-      state.loadTimer = setTimeout(() => { if (state.switching) tryNext("Timeout 12s"); }, 12000);
-      el.video.src = c.url;
-      el.video.load();
-      el.video.play().catch(() => {});
-    }
-
-    function startPlay(directOnly) {
-      const raw = el.videoUrl.value.trim();
-      if (!raw) return log("Chưa nhập link video", "warn");
-      if (raw !== state.currentUrl) {
-        state.currentUrl = raw;
-        state.sessionLoops = 0;
-        state.pendingKvLoops = 0;
-        state.loopTimestamps = [];
-      }
-      state.lastErr = "Không có";
-      saveLocal();
-
-      const id = ytId(raw);
-      if (id) {
-        state.isYouTube = true; state.active = null;
-        el.video.pause(); el.video.classList.add("hidden"); el.ytFrame.classList.remove("hidden");
-        el.ytFrame.src = `https://www.youtube.com/embed/${encodeURIComponent(id)}?autoplay=1&playsinline=1&loop=1&playlist=${encodeURIComponent(id)}`;
-        el.connBadge.textContent = "YouTube"; el.connBadge.className = "chip ok";
-        el.stState.textContent = "Đang lặp YouTube";
-        renderStatus();
-        syncKv("start-yt", 0);
-        return;
-      }
-
-      state.isYouTube = false;
-      el.ytFrame.src = ""; el.ytFrame.classList.add("hidden"); el.video.classList.remove("hidden");
-      state.queue = buildQueue(raw, directOnly);
-      state.qIdx = 0;
-      loadCand(0);
-      syncKv("start", 0);
-    }
-
-    el.video.addEventListener("canplay", () => {
-      state.switching = false; clearTimeout(state.loadTimer);
-      el.stState.textContent = "Đang phát / Lặp";
-      el.connBadge.textContent = state.active?.type === "direct" ? "Trực tiếp" : "Relay OK";
-      el.connBadge.className = "chip ok";
-      renderStatus();
-    });
-    el.video.addEventListener("error", () => { if (!state.isYouTube) tryNext("MediaError " + (el.video.error?.code || "?")); });
-    el.video.addEventListener("ended", () => {
-      state.sessionLoops += 1;
-      state.pendingKvLoops += 1;
-      state.loopTimestamps.push(Date.now());
-      saveLocal();
-      renderStatus();
-      log(`Hoàn tất vòng #${state.sessionLoops}`, "ok");
-      if (state.pendingKvLoops >= KV_BATCH_LOOPS) {
-        const d = state.pendingKvLoops; state.pendingKvLoops = 0;
-        syncKv("batch", d);
-      }
-      if (el.autoLoop.checked) { el.video.currentTime = 0; el.video.play().catch(() => {}); }
-    });
-
-    el.playBtn.onclick = () => startPlay(false);
-    el.directBtn.onclick = () => startPlay(true);
-    el.syncKvBtn.onclick = () => syncKv("manual", state.pendingKvLoops, true);
-    el.reset24hBtn.onclick = () => { state.sessionLoops = 0; state.loopTimestamps = []; saveLocal(); renderStatus(); };
-    el.clearLogBtn.onclick = () => { state.logs = []; el.logBox.innerHTML = ""; };
-    el.exportLogBtn.onclick = () => {
+    document.getElementById("playBtn").onclick = () => {
+      const u = el.videoUrl.value.trim();
+      if (!u) return;
+      const src = document.getElementById("useWorker").checked ? `${baseUrl()}?url=${encodeURIComponent(u)}` : u;
+      el.video.src = src; el.video.loop = document.getElementById("autoLoop").checked; el.video.play().catch(()=>{});
+      el.stState.textContent = "Đang phát"; el.connBadge.textContent = "OK"; el.connBadge.className = "chip ok";
+    };
+    document.getElementById("directBtn").onclick = () => {
+      const u = el.videoUrl.value.trim(); if (!u) return;
+      el.video.src = u; el.video.loop = document.getElementById("autoLoop").checked; el.video.play().catch(()=>{});
+    };
+    el.video.addEventListener("ended", () => { loops++; el.stLoops.textContent = String(loops); log(`Xong vòng #${loops}`); });
+    el.video.addEventListener("error", () => { el.stErr.textContent = "MediaError " + (el.video.error?.code || "?"); });
+    document.getElementById("reset24hBtn").onclick = () => { loops = 0; el.stLoops.textContent = "0"; };
+    document.getElementById("exportLogBtn").onclick = () => {
       const a = document.createElement("a");
-      a.href = URL.createObjectURL(new Blob([state.logs.slice().reverse().join("\n")], { type: "text/plain" }));
+      a.href = URL.createObjectURL(new Blob([logs.slice().reverse().join("\n")], { type:"text/plain" }));
       a.download = `loopstream-${Date.now()}.txt`; a.click();
     };
-    el.themeBtn.onclick = () => {
-      const light = document.body.classList.toggle("light");
-      document.documentElement.classList.toggle("dark", !light);
-      el.themeBtn.textContent = light ? "☀️" : "🌙";
+    document.getElementById("themeBtn").onclick = (e) => {
+      const l = document.body.classList.toggle("light");
+      e.target.textContent = l ? "☀️" : "🌙";
     };
-    [el.useWorker, el.autoFallback, el.autoLoop, el.kvSyncToggle, el.workerBase, el.proxyMode, el.proxyList].forEach(x => x.addEventListener("change", saveLocal));
-
-    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {});
-    loadLocal();
-    bootAuth();
+    boot();
   })();
   </script>
 </body>
