@@ -18,7 +18,12 @@
     .wrap { width:100%; max-width:100%; display:flex; flex-direction:column; gap:12px; }
     .hdr { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
     .brand { display:flex; align-items:center; gap:12px; min-width:0; }
-    .logo-frameless { width:64px; height:64px; object-fit:contain; border:none!important; outline:none!important; box-shadow:none!important; background:transparent!important; border-radius:0!important; flex-shrink:0; }
+    .logo-frameless {
+      width:60px; height:60px; object-fit:cover;
+      border-radius:16px !important; overflow:hidden;
+      border:none !important; outline:none !important; box-shadow:none !important;
+      background:transparent !important; flex-shrink:0; cursor:pointer;
+    }
     .brand h1 { margin:0; font-size:1.3rem; font-weight:800; white-space:nowrap; }
     .brand p { margin:2px 0 0; font-size:0.78rem; color:var(--muted); }
     .chip { font-size:0.75rem; padding:6px 10px; border-radius:999px; border:1px solid var(--border); background:var(--card); color:var(--text); cursor:pointer; }
@@ -39,17 +44,22 @@
     table.st th { width:28%; color:var(--muted); }
     .log { background:#030712; color:#cbd5e1; border-radius:10px; padding:10px; max-height:220px; overflow:auto; font-family:ui-monospace,Menlo,monospace; font-size:0.76rem; }
     html.ls-pending body > *:not(#ls-gate) { visibility:hidden!important; }
-    #ls-gate { position:fixed; inset:0; display:none; align-items:center; justify-content:center; padding:16px; background:rgba(2,6,23,.88); z-index:9999; }
-    #ls-gate.on { display:flex; }
-    .box { width:100%; max-width:400px; background:var(--card); border:1px solid var(--border); border-radius:16px; padding:20px; display:flex; flex-direction:column; gap:10px; }
+    #ls-gate,#ls-adm-modal,#ls-panel { position:fixed; inset:0; display:none; align-items:center; justify-content:center; padding:16px; background:rgba(2,6,23,.88); z-index:9999; }
+    #ls-gate.on,#ls-adm-modal.on { display:flex; }
+    #ls-panel.on { display:flex; flex-direction:column; align-items:stretch; justify-content:flex-start; padding:0; background:var(--bg); }
+    .box { width:100%; max-width:420px; background:var(--card); border:1px solid var(--border); border-radius:16px; padding:20px; display:flex; flex-direction:column; gap:10px; }
     .err-txt { font-size:0.8rem; color:var(--err); text-align:center; min-height:1.1em; }
+    .p-top,.p-tabs { display:flex; gap:8px; padding:10px 14px; background:var(--card); border-bottom:1px solid var(--border); align-items:center; justify-content:space-between; }
+    .p-tabs button { flex:1; }
+    .p-body { flex:1; overflow:auto; padding:14px; display:flex; flex-direction:column; gap:10px; }
+    .dev-item { border:1px solid var(--border); border-radius:12px; padding:10px; font-size:0.8rem; display:flex; flex-direction:column; gap:6px; }
   </style>
 </head>
 <body>
   <div class="wrap">
     <header class="hdr">
       <div class="brand">
-        <img id="headerLogo" src="icon.png" alt="LoopStream" class="logo-frameless" onerror="this.style.display='none'" />
+        <img id="headerLogo" src="icon.png" alt="LoopStream" class="logo-frameless" title="Chạm 7 lần để mở Admin" onerror="this.style.display='none'" />
         <div>
           <h1>LoopStream</h1>
           <p id="deviceSubtitle">Thiết bị: đang nhận diện…</p>
@@ -57,6 +67,7 @@
       </div>
       <div class="row">
         <button type="button" class="chip" id="themeBtn">🌙</button>
+        <button type="button" class="chip" id="adminOpenBtn">🛡️ Admin</button>
         <span class="chip" id="connBadge">Chưa phát</span>
       </div>
     </header>
@@ -76,7 +87,7 @@
     <section class="card">
       <div class="player">
         <video id="videoEl" controls playsinline webkit-playsinline preload="metadata"></video>
-        <iframe id="ytFrame" class="hidden" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>
+        <iframe id="ytFrame" class="hidden" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>
       </div>
       <div class="row">
         <button type="button" class="sec" id="directBtn">Phát trực tiếp</button>
@@ -102,6 +113,19 @@
   </div>
 
   <div id="ls-gate"></div>
+  <div id="ls-adm-modal"></div>
+  <div id="ls-panel">
+    <div class="p-top">
+      <strong>🛡️ LoopStream Admin Manager</strong>
+      <button type="button" class="sec" id="admCloseBtn">Đóng</button>
+    </div>
+    <div class="p-tabs">
+      <button type="button" class="sec" data-tab="dev">Thiết bị</button>
+      <button type="button" class="sec" data-tab="log">Nhật ký</button>
+      <button type="button" class="sec" data-tab="sec">Bảo mật</button>
+    </div>
+    <div class="p-body" id="admBody"></div>
+  </div>
 
   <script>
   (function () {
@@ -109,6 +133,10 @@
     const _fetch = window.fetch.bind(window);
     const el = {
       gate: document.getElementById("ls-gate"),
+      admModal: document.getElementById("ls-adm-modal"),
+      panel: document.getElementById("ls-panel"),
+      admBody: document.getElementById("admBody"),
+      headerLogo: document.getElementById("headerLogo"),
       videoUrl: document.getElementById("videoUrl"),
       video: document.getElementById("videoEl"),
       ytFrame: document.getElementById("ytFrame"),
@@ -120,8 +148,8 @@
       stErr: document.getElementById("stErr"),
       connBadge: document.getElementById("connBadge"),
     };
-    const AUTH = { token: null, exp: 0 };
-    let loops = 0, logs = [];
+    const AUTH = { token: null, exp: 0, admToken: null, admExp: 0 };
+    let loops = 0, logs = [], curTab = "dev";
 
     function log(m) {
       const line = `[${new Date().toLocaleTimeString("vi-VN",{hour12:false})}] ${m}`;
@@ -139,6 +167,18 @@
       const os = /iPhone/i.test(ua)?"iPhone":/iPad/i.test(ua)?"iPad":/Android/i.test(ua)?"Android":/Mac/i.test(ua)?"MacBook":"PC Windows";
       return `${os} · ${/Edg/i.test(ua)?"Edge":/Chrome/i.test(ua)?"Chrome":"Safari"}`;
     }
+    function parseYouTubeId(raw) {
+      try {
+        const u = new URL(raw);
+        if (u.hostname.includes("youtu.be")) return u.pathname.replace(/^\/+/, "").split("/")[0] || null;
+        if (u.hostname.includes("youtube.com")) {
+          if (u.pathname.startsWith("/shorts/")) return u.pathname.split("/")[2] || null;
+          if (u.pathname.startsWith("/embed/")) return u.pathname.split("/")[2] || null;
+          return u.searchParams.get("v");
+        }
+      } catch (_) {}
+      return null;
+    }
     async function kdf(pw) {
       const enc = new TextEncoder();
       const k = await crypto.subtle.importKey("raw", enc.encode(pw), "PBKDF2", false, ["deriveBits"]);
@@ -148,6 +188,7 @@
     async function api(action, body) {
       const h = { "Content-Type":"application/json" };
       if (AUTH.token) h["X-Session"] = AUTH.token;
+      if (AUTH.admToken && AUTH.admExp > Date.now()) h["X-Admin"] = AUTH.admToken;
       const r = await _fetch(`${baseUrl()}?action=${action}&t=${Date.now()}`, { method: body?"POST":"GET", headers:h, body: body?JSON.stringify(body):undefined, cache:"no-store" });
       return r.json().catch(() => ({ ok:false, error:"Lỗi phản hồi" }));
     }
@@ -155,26 +196,31 @@
     function renderGate(mode, msgText) {
       document.documentElement.classList.remove("ls-pending");
       el.gate.classList.add("on");
+      const isSetup = mode === "setup";
       const isReset = mode === "reset";
       el.gate.innerHTML = `
         <form class="box" id="gateForm">
-          <h3 style="margin:0;text-align:center">${isReset ? "Đặt lại mật khẩu App" : "Đăng nhập LoopStream"}</h3>
-          ${isReset ? '<input id="setupKey" type="password" placeholder="ADMIN_SETUP_KEY trên Worker" required />' : ''}
-          <input id="pw" type="password" placeholder="${isReset ? 'Mật khẩu App mới (≥ 8 ký tự)' : 'Mật khẩu App'}" required />
-          <label style="font-size:.82rem"><input id="rem" type="checkbox" checked /> Ghi nhớ thiết bị này (30 ngày)</label>
-          <button type="submit">${isReset ? "Lưu mật khẩu mới" : "Mở App"}</button>
-          <button type="button" class="sec" id="toggleMode">${isReset ? "Quay lại đăng nhập" : "Quên mật khẩu? Đặt lại bằng ADMIN_SETUP_KEY"}</button>
+          <img src="icon.png" alt="LoopStream" class="logo-frameless" style="width:72px;height:72px;margin:0 auto" onerror="this.style.display='none'" />
+          <h3 style="margin:0;text-align:center">${isSetup ? "Thiết lập mật khẩu LoopStream" : isReset ? "Đặt lại mật khẩu App" : "Đăng nhập LoopStream"}</h3>
+          ${(isSetup || isReset) ? '<input id="setupKey" type="password" placeholder="ADMIN_SETUP_KEY trên Worker" required />' : ''}
+          <input id="pw" type="password" placeholder="${(isSetup || isReset) ? 'Mật khẩu App mới (≥ 8 ký tự)' : 'Mật khẩu App'}" required />
+          ${!isSetup && !isReset ? '<label style="font-size:.82rem"><input id="rem" type="checkbox" checked /> Ghi nhớ thiết bị này (30 ngày)</label>' : ''}
+          <button type="submit">${isSetup ? "Lưu mật khẩu" : isReset ? "Đặt lại mật khẩu" : "Mở App"}</button>
+          ${!isSetup ? `<button type="button" class="sec" id="toggleMode">${isReset ? "Quay lại đăng nhập" : "Quên mật khẩu? Đặt lại bằng ADMIN_SETUP_KEY"}</button>` : ''}
           <div class="err-txt" id="gErr">${msgText || ""}</div>
         </form>`;
-      document.getElementById("toggleMode").onclick = () => renderGate(isReset ? "login" : "reset", "");
+      const tgl = document.getElementById("toggleMode");
+      if (tgl) tgl.onclick = () => renderGate(isReset ? "login" : "reset", "");
       document.getElementById("gateForm").onsubmit = async (e) => {
         e.preventDefault();
         const gErr = document.getElementById("gErr");
-        const pwHash = await kdf(document.getElementById("pw").value);
-        if (isReset) {
-          const r = await api("auth-reset", { setupKey: document.getElementById("setupKey").value, pw: pwHash });
-          if (r.ok) renderGate("login", "Đã đặt lại mật khẩu. Hãy đăng nhập.");
-          else gErr.textContent = r.error || "Đặt lại thất bại";
+        const rawPw = document.getElementById("pw").value;
+        if ((isSetup || isReset) && rawPw.length < 8) { gErr.textContent = "Mật khẩu tối thiểu 8 ký tự"; return; }
+        const pwHash = await kdf(rawPw);
+        if (isSetup || isReset) {
+          const r = await api(isSetup ? "auth-setup" : "auth-reset", { setupKey: document.getElementById("setupKey").value, pw: pwHash });
+          if (r.ok) renderGate("login", "Đã lưu mật khẩu. Hãy đăng nhập.");
+          else gErr.textContent = r.error || "Thao tác thất bại";
           return;
         }
         const rem = document.getElementById("rem").checked;
@@ -186,12 +232,55 @@
       };
     }
 
+    function openAdminGate(onDone) {
+      if (AUTH.admToken && AUTH.admExp > Date.now()) return onDone();
+      el.admModal.innerHTML = `
+        <form class="box" id="admAuthForm">
+          <h3 style="margin:0;text-align:center">Khóa Admin</h3>
+          <input id="admKey" type="password" placeholder="ADMIN_SETUP_KEY" required />
+          <button type="submit">Mở Admin Manager</button>
+          <button type="button" class="sec" id="admCancel">Huỷ</button>
+          <div class="err-txt" id="admErr"></div>
+        </form>`;
+      el.admModal.classList.add("on");
+      document.getElementById("admCancel").onclick = () => el.admModal.classList.remove("on");
+      document.getElementById("admAuthForm").onsubmit = async (e) => {
+        e.preventDefault();
+        const r = await api("admin-auth", { key: document.getElementById("admKey").value });
+        if (r.ok) { AUTH.admToken = r.adminToken; AUTH.admExp = r.exp; el.admModal.classList.remove("on"); onDone(); }
+        else document.getElementById("admErr").textContent = r.error || "Sai khóa Admin";
+      };
+    }
+
+    async function renderAdminBody() {
+      el.admBody.innerHTML = "Đang tải…";
+      if (curTab === "dev") {
+        const d = await api("admin-devices");
+        if (!d.ok) { el.admBody.innerHTML = `<div class="err-txt">${d.error || "Lỗi"}</div>`; return; }
+        const wl = !!(d.policy && d.policy.whitelist);
+        el.admBody.innerHTML = `
+          <div class="card"><div class="row">
+            <button type="button" class="sec" id="tgWl">${wl ? "Tắt Whitelist" : "Bật Whitelist"}</button>
+            <button type="button" class="sec" id="tgTest">🔔 Test Telegram</button>
+          </div></div>
+          ${(d.devices || []).map(x => `<div class="dev-item"><strong>${x.name} ${x.current ? "(Hiện tại)" : ""}</strong><span>IP: ${x.ip || "?"} · ${x.blocked ? "BỊ CHẶN" : x.approved ? "ĐÃ DUYỆT" : "CHỜ DUYỆT"}</span></div>`).join("")}`;
+        document.getElementById("tgWl").onclick = async () => { await api("admin-policy", { whitelist: !wl }); renderAdminBody(); };
+        document.getElementById("tgTest").onclick = async () => { const r = await api("admin-test-alert", {}); alert(JSON.stringify(r.results || r)); };
+      } else if (curTab === "log") {
+        const lg = await api("admin-log");
+        el.admBody.innerHTML = `<div class="log">${(lg.log || []).map(e => `[${new Date(e.t).toLocaleString("vi-VN")}] ${e.type} - ${e.name || ""} (${e.ip || "?"})`).join("\n") || "Chưa có log"}</div>`;
+      } else {
+        el.admBody.innerHTML = `<div class="card"><button type="button" class="warn" id="logoutAll">Đăng xuất tất cả thiết bị</button></div>`;
+        document.getElementById("logoutAll").onclick = async () => { await api("auth-logout-all", {}); localStorage.removeItem("ls_tok"); sessionStorage.removeItem("ls_tok"); location.reload(); };
+      }
+    }
+
     async function boot() {
       const name = devName();
       el.stDevice.textContent = name;
       document.getElementById("deviceSubtitle").textContent = `Thiết bị: ${name}`;
       const st = await api("auth-status");
-      if (!st.configured) { document.documentElement.classList.remove("ls-pending"); return; }
+      if (!st.configured) { renderGate("setup", ""); return; }
       const saved = JSON.parse(localStorage.getItem("ls_tok") || sessionStorage.getItem("ls_tok") || "null");
       if (saved && saved.token && saved.exp > Date.now()) {
         AUTH.token = saved.token;
@@ -201,17 +290,28 @@
       renderGate("login", "");
     }
 
-    document.getElementById("playBtn").onclick = () => {
+    function playSource(directOnly) {
       const u = el.videoUrl.value.trim();
       if (!u) return;
-      const src = document.getElementById("useWorker").checked ? `${baseUrl()}?url=${encodeURIComponent(u)}` : u;
+      el.stErr.textContent = "Không có";
+      const ytId = parseYouTubeId(u);
+      if (ytId) {
+        el.video.pause(); el.video.classList.add("hidden"); el.ytFrame.classList.remove("hidden");
+        const loopParam = document.getElementById("autoLoop").checked ? `&loop=1&playlist=${encodeURIComponent(ytId)}` : "";
+        el.ytFrame.src = `https://www.youtube.com/embed/${encodeURIComponent(ytId)}?autoplay=1&playsinline=1${loopParam}`;
+        el.stState.textContent = "Đang phát YouTube";
+        el.connBadge.textContent = "YouTube"; el.connBadge.className = "chip ok";
+        log(`Phát YouTube embed: ${ytId}`);
+        return;
+      }
+      el.ytFrame.src = ""; el.ytFrame.classList.add("hidden"); el.video.classList.remove("hidden");
+      const src = (!directOnly && document.getElementById("useWorker").checked) ? `${baseUrl()}?url=${encodeURIComponent(u)}` : u;
       el.video.src = src; el.video.loop = document.getElementById("autoLoop").checked; el.video.play().catch(()=>{});
       el.stState.textContent = "Đang phát"; el.connBadge.textContent = "OK"; el.connBadge.className = "chip ok";
-    };
-    document.getElementById("directBtn").onclick = () => {
-      const u = el.videoUrl.value.trim(); if (!u) return;
-      el.video.src = u; el.video.loop = document.getElementById("autoLoop").checked; el.video.play().catch(()=>{});
-    };
+    }
+
+    document.getElementById("playBtn").onclick = () => playSource(false);
+    document.getElementById("directBtn").onclick = () => playSource(true);
     el.video.addEventListener("ended", () => { loops++; el.stLoops.textContent = String(loops); log(`Xong vòng #${loops}`); });
     el.video.addEventListener("error", () => { el.stErr.textContent = "MediaError " + (el.video.error?.code || "?"); });
     document.getElementById("reset24hBtn").onclick = () => { loops = 0; el.stLoops.textContent = "0"; };
@@ -224,6 +324,12 @@
       const l = document.body.classList.toggle("light");
       e.target.textContent = l ? "☀️" : "🌙";
     };
+    const openAdm = () => openAdminGate(() => { el.panel.classList.add("on"); renderAdminBody(); });
+    document.getElementById("adminOpenBtn").onclick = openAdm;
+    let taps = 0, lastT = 0;
+    el.headerLogo.onclick = () => { const now = Date.now(); taps = now - lastT > 3000 ? 1 : taps + 1; lastT = now; if (taps >= 7) { taps = 0; openAdm(); } };
+    document.getElementById("admCloseBtn").onclick = () => el.panel.classList.remove("on");
+    document.querySelectorAll(".p-tabs button").forEach(b => b.onclick = () => { curTab = b.dataset.tab; renderAdminBody(); });
     boot();
   })();
   </script>
